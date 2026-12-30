@@ -194,6 +194,70 @@
     $(countId).textContent = "Menampilkan " + fmt(state.shown) + " dari " + fmt(state.list.length) + " novel";
   }
 
+  const URL_INDEX = new Map();
+  const SLUG_INDEX = new Map();
+  function addIndex(map, key, b) {
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(b);
+  }
+  function decodePath(path) {
+    try { path = decodeURIComponent(path); } catch {}
+    return path.toLowerCase().replace(/\/+$/, "");
+  }
+  function buildLinkIndex() {
+    ALL.forEach(b => {
+      if (b[1] !== 0 || !b[9]) return;
+      try {
+        const path = decodePath(new URL(b[9]).pathname);
+        addIndex(URL_INDEX, path, b);
+        const slug = path.split("/").pop().replace(/\.html?$/, "");
+        if (slug) addIndex(SLUG_INDEX, slug, b);
+      } catch {}
+    });
+  }
+
+  function findLinkedBooks(raw) {
+    const q = String(raw || "").trim();
+    if (!q) return [];
+    const BY_ID = BG.getById();
+    if (BY_ID.has(q)) return [BY_ID.get(q)];
+
+    const extracted = q.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:52shuku\.(?:net|com)|jjwxc\.net)(?:\/[^\s<>"']*)?/i);
+    const link = extracted ? extracted[0] : q;
+    let jj = link.match(/(?:book2\/|novelid=)(\d+)/i) || (/^\d+$/.test(q) ? [q, q] : null);
+    if (jj) {
+      const hit = BY_ID.get("jj:" + jj[1]);
+      if (hit) return [hit];
+    }
+
+    if (extracted && /52shuku/i.test(link)) {
+      try {
+        const url = new URL(/^https?:\/\//i.test(link) ? link : "https://" + link);
+        const path = decodePath(url.pathname);
+        if (URL_INDEX.has(path)) return URL_INDEX.get(path).slice();
+        const last = path.split("/").pop();
+        if (last && path.split("/").filter(Boolean).length > 1) {
+          const slug = last.replace(/\.html?$/, "");
+          if (SLUG_INDEX.has(slug)) {
+            const matches = SLUG_INDEX.get(slug);
+            if (matches.length === 1) return matches.slice();
+          }
+        }
+      } catch {}
+    }
+    const shared = BG.parseUrlOrIdToBook(q);
+    if (shared) return [shared];
+
+    // Bare 52shuku slug, optionally with .html or its catalog path.
+    if (/^(?:\/?gl\/)?(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\.html?)?\/?$/i.test(q)) {
+      const path = decodePath("/" + q.replace(/^\/+/, ""));
+      if (URL_INDEX.has(path)) return URL_INDEX.get(path).slice();
+      const bare = q.replace(/\.html?$/i, "").toLowerCase();
+      if (!bare.includes("/") && SLUG_INDEX.has(bare)) return SLUG_INDEX.get(bare).slice();
+    }
+    return [];
+  }
+
   // Unified search
   function numeric(id) {
     const v = $(id).value;
@@ -202,7 +266,9 @@
   function applySearch(resetPage = true) {
     if (resetPage) search.page = 1;
     const raw = $("j-search").value.trim();
-    const direct = raw ? BG.parseUrlOrIdToBook(raw) : null;
+    const linked = raw ? findLinkedBooks(raw) : [];
+    const linkedIds = new Set(linked.map(b => b[0]));
+    const isLink = /(?:https?:\/\/|52shuku\.|jjwxc\.|book2\/|novelid=)/i.test(raw) || (BG.getById().has(raw));
     const terms = norm(raw).split(/\s+/).filter(Boolean);
     const status = $("j-status").value;
     const min = numeric("j-min"), max = numeric("j-max");
@@ -219,9 +285,10 @@
         if (status !== "" && String(b[6]) !== status) continue;
         if (min !== null && (!b[5] || b[5] < min)) continue;
         if (max !== null && (!b[5] || b[5] > max)) continue;
-        if (direct) {
-          if (b[0] !== direct[0]) continue;
-        } else if (terms.length && !terms.every(t => SEARCH[i].includes(t))) continue;
+        if (linkedIds.has(b[0])) {
+          // Exact link or ID match is kept above regular text results.
+        } else if (isLink) continue;
+        else if (terms.length && !terms.every(t => SEARCH[i].includes(t))) continue;
         if (tags.length) {
           const bt = b[8] || [];
           const ok = search.tagMode === "and" ? tags.every(t => bt.includes(t)) : tags.some(t => bt.includes(t));
@@ -240,6 +307,28 @@
     $("j-filter-count").hidden = !active;
     $("j-filter-count").textContent = String(active);
     $("j-search-status").textContent = fmt(search.results.length) + " novel ditemukan";
+    const notice = $("j-link-notice");
+    notice.hidden = true;
+    notice.innerHTML = "";
+    $("j-link-hidden").hidden = true;
+    $("j-link-hidden").innerHTML = "";
+    if (linkedIds.size) {
+      const matched = linked.filter(b => search.results.includes(b));
+      search.results = matched.concat(search.results.filter(b => !linkedIds.has(b[0])));
+      const hidden = linked.filter(b => !matched.includes(b));
+      if (hidden.length) {
+        notice.hidden = false;
+        notice.innerHTML = '<span>Novel dari tautan atau ID ini ditemukan, tetapi tidak sesuai dengan filter aktif.</span> <button type="button" class="j-expand" id="j-show-linked">Tampilkan tanpa filter</button>';
+        $("j-link-hidden").hidden = false;
+        $("j-link-hidden").innerHTML = hidden.map(listCard).join("");
+      } else {
+        notice.hidden = false;
+        notice.textContent = "Novel ditemukan melalui tautan atau ID.";
+      }
+    } else if (isLink) {
+      notice.hidden = false;
+      notice.textContent = "Novel dengan tautan ini tidak ditemukan dalam katalog.";
+    }
     renderPaged("j-search-results", "j-search-pager", search.results, search.page);
   }
 
@@ -411,6 +500,16 @@
       clearTimeout(timer);
       timer = setTimeout(() => applySearch(), 150);
     });
+    $("j-search").addEventListener("keydown", e => {
+      if (e.key === "Enter") { clearTimeout(timer); applySearch(); e.target.blur(); }
+    });
+    $("j-link-notice").addEventListener("click", e => {
+      if (!e.target.closest("#j-show-linked")) return;
+      const value = $("j-search").value;
+      resetSearch();
+      $("j-search").value = value;
+      applySearch();
+    });
     $("j-search-src").addEventListener("click", e => {
       const b = e.target.closest("[data-jsearch-src]");
       if (!b) return;
@@ -534,6 +633,7 @@
       META = data.META; ALL = data.ALL;
       rerank();
       SEARCH = ALL.map(b => norm(b[2] + " " + b[3] + " " + b[4]));
+    buildLinkIndex();
       $("hero-total").textContent = fmt(META.n);
       const genres = META.genres.map((g, i) => ({ g, i })).sort((a, b) => a.g[0].localeCompare(b.g[0], "id"));
       const opts = '<option value="">Semua Genre</option>' + genres.map(({g, i}) =>

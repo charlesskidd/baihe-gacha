@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#ffffff">
   <title>Jelajah · Baihe Gacha</title>
   <meta name="description" content="Cari novel, baca sinopsis, dan telusuri koleksi bertema dari 52shuku dan JJWXC.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=7">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=7">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=7">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=8">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=8">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=8">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body data-page="jelajah">
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -68,7 +68,7 @@
 
 <section id="j-cari" role="tabpanel" aria-label="Cari">
   <div class="card hub-controls j-controls">
-    <input type="search" id="j-search" class="hub-input" placeholder="Cari judul novel atau nama penulis…" aria-label="Cari judul novel atau nama penulis" autocomplete="off">
+    <input type="search" id="j-search" class="hub-input" placeholder="Cari judul, penulis, atau tempel link 52shuku/JJWXC..." aria-label="Cari judul, penulis, atau tempel link 52shuku/JJWXC" autocomplete="off">
     <div class="hub-row-between">
       <div class="mode-mini" id="j-search-src" role="group" aria-label="Filter sumber">
 <button type="button" class="mini-pill is-active" data-jsearch-src="all" aria-pressed="true">Semua</button>
@@ -115,6 +115,8 @@
     <p class="results-head-note" id="j-search-status" aria-live="polite"></p>
     <button type="button" class="btn-ghost btn-sm" data-jreset>Reset</button>
   </div>
+  <div id="j-link-notice" class="j-link-notice" role="status" hidden></div>
+  <div class="j-list j-link-hidden" id="j-link-hidden" hidden></div>
   <div class="j-list" id="j-search-results"></div>
   <nav class="hub-pager" id="j-search-pager" aria-label="Navigasi halaman novel" hidden><button type="button" class="btn-outline btn-sm" data-page="-1">← Sebelumnya</button><span class="pager-info"></span><button type="button" class="btn-outline btn-sm" data-page="1">Berikutnya →</button></nav>
 </section>
@@ -251,7 +253,7 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/shared.js?v=7" defer></script>
-  <script src="assets/jelajah.js?v=7" defer></script>
+  <script src="assets/shared.js?v=8" defer></script>
+  <script src="assets/jelajah.js?v=8" defer></script>
 </body>
 </html>

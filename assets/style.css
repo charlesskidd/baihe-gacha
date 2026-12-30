@@ -1815,3 +1815,21 @@ body[data-page="jelajah"] .j-tags .tag-chip { background: var(--subtle); color: 
  .j-shelf { padding: 11px; }
  .j-shelf-top strong { font-size: 14px; }
 }
+
+/* Jelajah: comfortable search controls on mobile */
+body[data-page="jelajah"] #j-search,
+body[data-page="jelajah"] #j-tag-search {
+  display: block; flex: none; width: 100%;
+  height: auto; min-height: 46px; padding: 10px 14px;
+  font-size: 16px; line-height: 1.4;
+}
+.j-link-notice { margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 13px; }
+.j-link-hidden { margin-bottom: 10px; }
+@media (max-width: 759px) {
+  body[data-page="jelajah"] #j-genre {
+    flex: 1 1 100%; width: 100%; max-width: 100%;
+    height: auto; min-height: 42px; padding: 8px 12px;
+    font-size: 16px; line-height: 1.4;
+    text-overflow: clip; white-space: nowrap;
+  }
+}
