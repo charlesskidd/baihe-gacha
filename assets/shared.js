@@ -192,6 +192,12 @@
 
   function syncWishButtons() {
     updateSavedHeader();
+    document.querySelectorAll("[data-jsave]").forEach((btn) => {
+      const saved = isSaved(btn.getAttribute("data-jsave"));
+      btn.classList.toggle("is-saved", saved);
+      btn.setAttribute("aria-pressed", saved ? "true" : "false");
+      btn.textContent = saved ? "✓ Tersimpan" : "♥ Simpan";
+    });
     document.querySelectorAll("[data-wish]").forEach((btn) => {
       const id = btn.getAttribute("data-wish");
       const saved = isSaved(id);
@@ -245,10 +251,16 @@
     const sh = b[12];
     if (!SYN_CACHE.has(sh)) {
       const fname = "data/syn-" + String(sh).padStart(2, "0") + ".json" + (META && META.v ? "?v=" + encodeURIComponent(META.v) : "");
-      const data = await fetch(fname).then((r) => r.json());
-      SYN_CACHE.set(sh, data);
+      const promise = fetch(fname).then((r) => {
+        if (!r.ok) throw new Error("Sinopsis gagal dimuat");
+        return r.json();
+      }).catch((err) => {
+        SYN_CACHE.delete(sh);
+        throw err;
+      });
+      SYN_CACHE.set(sh, promise);
     }
-    return (SYN_CACHE.get(sh) || {})[b[0]] || "";
+    return (await SYN_CACHE.get(sh) || {})[b[0]] || "";
   }
 
   async function openDetail(id) {
@@ -487,10 +499,19 @@
     document.addEventListener("click", (e) => {
       const w = e.target.closest("[data-wish]");
       if (w) { toggleWishlist(w.getAttribute("data-wish")); return; }
+      const js = e.target.closest("[data-jsave]");
+      if (js) { toggleWishlist(js.getAttribute("data-jsave")); return; }
       const d = e.target.closest("[data-detail]");
       if (d) { openDetail(d.getAttribute("data-detail")); return; }
     });
 
+    document.addEventListener("error", (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG" && t.classList.contains("cv-img")) {
+        if (t.parentElement) t.parentElement.classList.remove("has-img");
+        t.remove();
+      }
+    }, true);
     setupBackupUI();
   }
 

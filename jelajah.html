@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#ffffff">
-  <title>Statistik Pustaka · Baihe Gacha</title>
-  <meta name="description" content="Ringkasan statistik lengkap koleksi gabungan 52shuku dan JJWXC: ketebalan halaman, genre terbanyak, tag terpopuler, dan penulis paling produktif.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=6">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=6">
+  <title>Jelajah · Baihe Gacha</title>
+  <meta name="description" content="Cari novel, baca sinopsis, dan telusuri koleksi bertema dari 52shuku dan JJWXC.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=7">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=7">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
-<body>
+<body data-page="jelajah">
   <a class="skip" href="#main">Lewati ke konten</a>
 
   <header class="site-header">
@@ -46,84 +46,131 @@
         <a class="site-nav-link" href="./">Game</a>
         <a class="site-nav-link" href="kembaran.html">Kembaran</a>
         <a class="site-nav-link" href="penulis.html">Penulis</a>
-        <a class="site-nav-link is-active" href="statistik.html" aria-current="page">Statistik</a>
+        <a class="site-nav-link is-active" href="jelajah.html" aria-current="page">Jelajah</a>
       </div>
     </nav>
   </header>
 
   <main id="main" class="wrap">
-    <section class="hero">
-      <p class="kicker">STATISTIK PUSTAKA · 52SHUKU &amp; JJWXC</p>
-      <h1>Peta Lengkap Koleksi Novel</h1>
-      <p class="lead">Lihat perbandingan katalog, sebaran ketebalan halaman, genre terbanyak, tag terpopuler, hingga penulis paling produktif.</p>
-    </section>
 
-    <section class="card hub-controls">
+<section class="hero">
+  <p class="kicker">JELAJAH · GABUNGAN 2 KATALOG</p>
+  <h1>Jelajahi Semua Novel</h1>
+  <p class="lead">Cari, baca sinopsis, atau temukan koleksi bertema dari <strong id="hero-total">21.514</strong> novel 52shuku &amp; JJWXC.</p>
+</section>
+
+<div class="j-subnav" id="j-subnav" role="tablist" aria-label="Cara menjelajah">
+  <button type="button" role="tab" aria-selected="true" aria-controls="j-cari" class="is-active" data-jmode="cari" disabled>Cari</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="j-cuplikan" data-jmode="cuplikan" disabled>Cuplikan</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="j-kurasi" data-jmode="kurasi" disabled>Kurasi</button>
+</div>
+<p id="j-loading" class="results-head-note" role="status">Memuat katalog…</p>
+
+<section id="j-cari" role="tabpanel" aria-label="Cari">
+  <div class="card hub-controls j-controls">
+    <input type="search" id="j-search" class="hub-input" placeholder="Cari judul novel atau nama penulis…" aria-label="Cari judul novel atau nama penulis" autocomplete="off">
+    <div class="hub-row-between">
+      <div class="mode-mini" id="j-search-src" role="group" aria-label="Filter sumber">
+<button type="button" class="mini-pill is-active" data-jsearch-src="all" aria-pressed="true">Semua</button>
+<button type="button" class="mini-pill" data-jsearch-src="52" aria-pressed="false">52shuku</button>
+<button type="button" class="mini-pill" data-jsearch-src="jj" aria-pressed="false">JJWXC</button>
+</div>
+      <select id="j-genre" class="hub-select j-genre-select" aria-label="Filter genre"><option value="">Semua Genre</option></select>
+    </div>
+    <details class="j-advanced" id="j-advanced">
+      <summary>Filter lanjutan <span class="count-chip" id="j-filter-count" hidden>0</span></summary>
+      <div class="j-filter-body">
+        <div class="j-filter-grid">
+          <label>Status<select id="j-status" class="hub-select"><option value="">Semua Status</option></select></label>
+          <label>Urutkan<select id="j-sort" class="hub-select">
+            <option value="random">Acak</option><option value="thick">Tertebal</option><option value="thin">Teringkas</option><option value="title">Judul A–Z</option>
+          </select></label>
+        </div>
+        <div>
+          <span class="j-label">Ketebalan</span>
+          <div class="j-thickness-grid">
+            <select id="j-thickness" class="hub-select" aria-label="Pilihan ketebalan"><option value="">Semua Ketebalan</option><option value="lt100">&lt; 100 hal.</option><option value="100">100–199 hal.</option><option value="200">200–299 hal.</option><option value="300">≥ 300 hal.</option><option value="500">≥ 500 hal.</option></select>
+            <input type="number" id="j-min" class="hub-select" min="1" inputmode="numeric" placeholder="Min. hal." aria-label="Jumlah halaman minimum">
+            <input type="number" id="j-max" class="hub-select" min="1" inputmode="numeric" placeholder="Maks. hal." aria-label="Jumlah halaman maksimum">
+          </div>
+          <p id="j-range-error" class="j-error" hidden>Jumlah halaman minimum tidak boleh melebihi maksimum.</p>
+        </div>
+        <div class="j-tag-filter">
+          <div class="hub-row-between">
+            <span class="j-label">Tag</span>
+            <div class="mode-mini" id="j-tag-mode" role="group" aria-label="Kecocokan tag">
+              <button type="button" class="mini-pill is-active" data-jtagmode="and" aria-pressed="true">DAN (semua)</button>
+              <button type="button" class="mini-pill" data-jtagmode="or" aria-pressed="false">ATAU (salah satu)</button>
+            </div>
+          </div>
+          <div class="tag-row" id="j-selected-tags"></div>
+          <input type="search" id="j-tag-search" class="hub-input" placeholder="Cari tag…" aria-label="Cari tag" autocomplete="off">
+          <div class="j-tag-options" id="j-tag-options"></div>
+        </div>
+        <div><button type="button" class="btn-outline btn-sm" data-jreset>Reset Filter</button></div>
+      </div>
+    </details>
+  </div>
+  <div class="hub-row-between j-result-status">
+    <p class="results-head-note" id="j-search-status" aria-live="polite"></p>
+    <button type="button" class="btn-ghost btn-sm" data-jreset>Reset</button>
+  </div>
+  <div class="j-list" id="j-search-results"></div>
+  <nav class="hub-pager" id="j-search-pager" aria-label="Navigasi halaman novel" hidden><button type="button" class="btn-outline btn-sm" data-page="-1">← Sebelumnya</button><span class="pager-info"></span><button type="button" class="btn-outline btn-sm" data-page="1">Berikutnya →</button></nav>
+</section>
+
+<section id="j-cuplikan" role="tabpanel" aria-label="Cuplikan" hidden>
+  <div class="card j-feed-controls j-controls">
+    <div class="hub-row-between">
+      <div class="mode-mini" id="j-feed-src" role="group" aria-label="Filter sumber">
+<button type="button" class="mini-pill is-active" data-jfeed-src="all" aria-pressed="true">Semua</button>
+<button type="button" class="mini-pill" data-jfeed-src="52" aria-pressed="false">52shuku</button>
+<button type="button" class="mini-pill" data-jfeed-src="jj" aria-pressed="false">JJWXC</button>
+</div>
+      <button type="button" class="btn-primary j-small" id="j-feed-shuffle">Acak Feed</button>
+    </div>
+    <div class="j-feed-filters">
+      <select id="j-feed-genre" class="hub-select" aria-label="Genre cuplikan"><option value="">Semua Genre</option></select>
+      <select id="j-feed-thickness" class="hub-select" aria-label="Ketebalan cuplikan"><option value="">Semua Ketebalan</option><option value="lt100">&lt; 100 hal.</option><option value="100">100–199 hal.</option><option value="200">200–299 hal.</option><option value="300">≥ 300 hal.</option></select>
+    </div>
+  </div>
+  <p class="results-head-note j-feed-column" id="j-feed-status" aria-live="polite"></p>
+  <div class="j-feed" id="j-feed-list"></div>
+  <div class="j-more j-feed-column"><button type="button" class="btn-outline btn-big" id="j-feed-more" hidden>Muat 10 Lagi</button></div>
+</section>
+
+<section id="j-kurasi" role="tabpanel" aria-label="Kurasi" hidden>
+  <div class="j-shelves" id="j-shelves"></div>
+  <div id="j-shelf-detail" hidden>
+    <div class="card hub-controls">
+      <div><button type="button" class="btn-ghost j-back" id="j-shelf-back">← Semua Kurasi</button></div>
+      <div><h2 class="j-shelf-title" id="j-shelf-title"></h2><p class="results-head-note" id="j-shelf-desc" style="margin:4px 0 0"></p></div>
       <div class="hub-row-between">
-        <span class="small muted">Pilih sumber data statistik:</span>
-        <div class="mode-mini" id="stat-src-pills" role="group" aria-label="Sumber statistik">
-          <button type="button" class="mini-pill is-active" data-ssrc="all">Semua</button>
-          <button type="button" class="mini-pill" data-ssrc="52">52shuku</button>
-          <button type="button" class="mini-pill" data-ssrc="jj">JJWXC</button>
+        <div class="mode-mini" id="j-shelf-src" role="group" aria-label="Filter sumber">
+<button type="button" class="mini-pill is-active" data-jshelf-src="all" aria-pressed="true">Semua</button>
+<button type="button" class="mini-pill" data-jshelf-src="52" aria-pressed="false">52shuku</button>
+<button type="button" class="mini-pill" data-jshelf-src="jj" aria-pressed="false">JJWXC</button>
+</div>
+        <div class="mode-mini" id="j-shelf-view" role="group" aria-label="Tampilan kurasi">
+          <button type="button" class="mini-pill is-active" data-jview="daftar" aria-pressed="true">Daftar</button>
+          <button type="button" class="mini-pill" data-jview="feed" aria-pressed="false">Feed Sinopsis</button>
         </div>
       </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Ringkasan angka utama">
-      <div class="kpi-card">
-        <span class="kpi-label">Total Novel</span>
-        <strong class="kpi-val" id="kpi-total">—</strong>
-        <span class="kpi-sub">Tersedia di pustaka</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Penulis Unik</span>
-        <strong class="kpi-val" id="kpi-authors">—</strong>
-        <span class="kpi-sub" id="kpi-authors-sub">—</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Rata-rata Halaman</span>
-        <strong class="kpi-val" id="kpi-pages">—</strong>
-        <span class="kpi-sub" id="kpi-pages-sub">—</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Novel Terpanjang</span>
-        <strong class="kpi-val" id="kpi-max">—</strong>
-        <span class="kpi-sub" id="kpi-longest-link">—</span>
-      </div>
-    </section>
-
-    <section class="card stat-section" id="stat-source-card">
-      <h2>Perbandingan 52shuku vs JJWXC</h2>
-      <div class="prop-bar" id="source-prop-bar"></div>
-      <div class="prop-legend" id="source-prop-legend"></div>
-    </section>
-
-    <div class="stat-grid-2">
-      <section class="card stat-section">
-        <h2>Status Novel</h2>
-        <div class="status-grid" id="stat-statuses"></div>
-      </section>
-      <section class="card stat-section">
-        <h2>Distribusi Ketebalan Halaman</h2>
-        <div class="stat-bars" id="stat-pages-bars"></div>
-      </section>
     </div>
-
-    <div class="stat-grid-2">
-      <section class="card stat-section">
-        <h2>Top 15 Genre Terbanyak</h2>
-        <div class="stat-bars" id="stat-genres-bars"></div>
-      </section>
-      <section class="card stat-section">
-        <h2>Top 10 Penulis Paling Produktif</h2>
-        <div class="stat-bars" id="stat-authors-bars"></div>
-      </section>
+    <div class="hub-row-between j-result-status">
+      <p class="results-head-note" id="j-shelf-status" aria-live="polite"></p>
+      <button type="button" class="btn-ghost btn-sm" id="j-shelf-shuffle">Acak Ulang</button>
     </div>
+    <div class="j-list" id="j-shelf-list"></div>
+    <nav class="hub-pager" id="j-shelf-pager" aria-label="Navigasi halaman novel" hidden><button type="button" class="btn-outline btn-sm" data-page="-1">← Sebelumnya</button><span class="pager-info"></span><button type="button" class="btn-outline btn-sm" data-page="1">Berikutnya →</button></nav>
+    <div id="j-shelf-feed-wrap" hidden>
+      <p class="results-head-note j-feed-column" id="j-shelf-feed-status"></p>
+      <div class="j-feed" id="j-shelf-feed"></div>
+      <div class="j-more j-feed-column"><button type="button" class="btn-outline btn-big" id="j-shelf-more" hidden>Muat 10 Lagi</button></div>
+    </div>
+  </div>
+</section>
 
-    <section class="card stat-section">
-      <h2>Top 25 Tag Terpopuler</h2>
-      <div class="stat-bars" id="stat-tags-bars"></div>
-    </section>
   </main>
 
   <dialog id="saved-drawer" class="saved-drawer" aria-labelledby="saved-drawer-title">
@@ -204,7 +251,7 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/shared.js?v=6" defer></script>
-  <script src="assets/statistik.js?v=6" defer></script>
+  <script src="assets/shared.js?v=7" defer></script>
+  <script src="assets/jelajah.js?v=7" defer></script>
 </body>
 </html>
