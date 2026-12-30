@@ -70,15 +70,15 @@ def generate_favicons() -> None:
     svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8b2f56"/>
-      <stop offset="100%" stop-color="#5e1d3b"/>
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0f766e"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="16" fill="url(#bg)"/>
   <path d="M14 23c0-2.2 1.8-4 4-4h9.5c2.5 0 4.5 2 4.5 4.5V46c-1.8-1.6-4.1-2.5-6.6-2.5H18c-2.2 0-4-1.8-4-4V23z" fill="#ffffff" fill-opacity="0.96"/>
   <path d="M50 23c0-2.2-1.8-4-4-4h-9.5c-2.5 0-4.5 2-4.5 4.5V46c1.8-1.6 4.1-2.5 6.6-2.5H46c2.2 0 4-1.8 4-4V23z" fill="#ffffff" fill-opacity="0.84"/>
-  <path d="M32 23.5V46" stroke="#7c2d52" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M32 9.5l1.6 4.1 4.1 1.6-4.1 1.6L32 20.9l-1.6-4.1-4.1-1.6 4.1-1.6z" fill="#fde68a"/>
+  <path d="M32 23.5V46" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M32 9.5l1.6 4.1 4.1 1.6-4.1 1.6L32 20.9l-1.6-4.1-4.1-1.6 4.1-1.6z" fill="#99f6e4"/>
 </svg>
 '''
     (ASSETS_DIR / "favicon.svg").write_text(svg, encoding="utf-8")
@@ -88,24 +88,24 @@ def generate_favicons() -> None:
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Rounded plum background
+    # Rounded teal background
     r = 128
-    draw.rounded_rectangle([0, 0, S - 1, S - 1], radius=r, fill=(124, 45, 82, 255))
+    draw.rounded_rectangle([0, 0, S - 1, S - 1], radius=r, fill=(15, 118, 110, 255))
     # Subtle top-left sheen
-    draw.rounded_rectangle([8, 8, S - 9, S // 2], radius=116, fill=(145, 53, 95, 90))
+    draw.rounded_rectangle([8, 8, S - 9, S // 2], radius=116, fill=(15, 118, 110, 255))
 
     # Open book left page
     draw.rounded_rectangle([112, 168, 254, 366], radius=28, fill=(255, 255, 255, 245))
     # Open book right page
     draw.rounded_rectangle([258, 168, 400, 366], radius=28, fill=(255, 255, 255, 218))
     # Spine shadow
-    draw.rectangle([250, 178, 262, 366], fill=(124, 45, 82, 255))
+    draw.rectangle([250, 178, 262, 366], fill=(15, 118, 110, 255))
     # Subtle page lines
     for y in (224, 266, 308):
-        draw.rounded_rectangle([144, y, 226, y + 12], radius=6, fill=(226, 200, 212, 255))
-        draw.rounded_rectangle([286, y, 368, y + 12], radius=6, fill=(226, 200, 212, 255))
+        draw.rounded_rectangle([144, y, 226, y + 12], radius=6, fill=(204, 251, 241, 255))
+        draw.rounded_rectangle([286, y, 368, y + 12], radius=6, fill=(204, 251, 241, 255))
 
-    # Four-point warm gold sparkle above center
+    # Four-point mint sparkle above center
     cx, cy, ro, ri = 256, 114, 46, 15
     sparkle = [
         (cx, cy - ro),
@@ -117,7 +117,7 @@ def generate_favicons() -> None:
         (cx - ro, cy),
         (cx - ri, cy - ri),
     ]
-    draw.polygon(sparkle, fill=(253, 230, 138, 255))
+    draw.polygon(sparkle, fill=(153, 246, 228, 255))
 
     img.resize((180, 180), Image.Resampling.LANCZOS).save(ASSETS_DIR / "apple-touch-icon.png", optimize=True)
     img.resize((32, 32), Image.Resampling.LANCZOS).save(ASSETS_DIR / "favicon-32x32.png", optimize=True)

@@ -336,7 +336,7 @@
         if (norm(META.tags[i][0]).includes(q)) matches.push([i, META.tags[i][0], META.tags[i][1]]);
       }
       if (!matches.length) {
-        tagSuggest.innerHTML = '<div style="padding:8px 10px;font-size:12.5px;color:#5d6772">Tidak ada tag cocok.</div>';
+        tagSuggest.innerHTML = '<div style="padding:8px 10px;font-size:12.5px;color:#5b6d70">Tidak ada tag cocok.</div>';
       } else {
         tagSuggest.innerHTML = matches
           .map((m) => '<button type="button" data-picktag="' + m[0] + '">' + esc(m[1]) + "<span>" + fmt(m[2]) + "</span></button>")
@@ -492,7 +492,7 @@
       );
       anim.onfinish = () => setTimeout(closeAndFinish, 320);
     } else if (currentAnim === "shelf") {
-      const spineColors = ["#8b3358", "#255c56", "#3c4d7a", "#8a5634", "#5d4478", "#355d6e", "#7a4146", "#4b6144", "#6e2c4b"];
+      const spineColors = ["#0f766e", "#255c56", "#3c4d7a", "#8a5634", "#5d4478", "#355d6e", "#275f58", "#4b6144", "#115e59"];
       const winIdx = 4;
       const heights = [138, 152, 144, 158, 164, 148, 156, 140, 150];
       dlg.innerHTML =
