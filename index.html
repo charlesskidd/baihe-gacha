@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#7c2d52">
+  <title>Baihe Gacha · Pustaka Acak 52shuku &amp; JJWXC</title>
+  <meta name="description" content="Mini-game acak novel gabungan 52shuku dan JJWXC: Kocok &amp; Gacha, Turnamen Buku, Kencan Buta, dan Bacaan Hari Ini.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=1">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 5.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/>
+            <path d="M12 2.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Baihe Gacha</strong>
+          <small>52shuku &amp; JJWXC</small>
+        </span>
+      </a>
+      <div class="head-stat" id="head-stat" aria-live="polite">Memuat katalog…</div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <p class="kicker">PUSTAKA ACAK · GABUNGAN 2 KATALOG</p>
+      <h1>Bingung Mau Baca Apa?</h1>
+      <p class="lead">Kocok, adu, atau buka kartu misteri dari <strong id="hero-total">20.324</strong> novel gabungan 52shuku dan JJWXC sesuai seleramu.</p>
+    </section>
+
+    <!-- 4-Mode Tab Bar (1 clean row on mobile) -->
+    <nav class="mode-tabs" role="tablist" aria-label="Mode permainan">
+      <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" aria-controls="panel-gacha" id="tab-gacha" data-mode="gacha">
+        <span class="tab-ico" aria-hidden="true">🎲</span>
+        <span class="tab-lbl">Kocok</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-turnamen" id="tab-turnamen" data-mode="turnamen">
+        <span class="tab-ico" aria-hidden="true">🏆</span>
+        <span class="tab-lbl">Turnamen</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-misteri" id="tab-misteri" data-mode="misteri">
+        <span class="tab-ico" aria-hidden="true">🃏</span>
+        <span class="tab-lbl">Misteri</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-simpanan" id="tab-simpanan" data-mode="simpanan">
+        <span class="tab-ico" aria-hidden="true">📅</span>
+        <span class="tab-lbl">Hari Ini</span>
+        <span class="tab-badge" id="wish-badge" hidden>0</span>
+      </button>
+    </nav>
+
+    <!-- Shared Collapsible Filter Bar -->
+    <section class="filter-shell" aria-label="Filter koleksi">
+      <div class="src-pills" role="group" aria-label="Pilih sumber katalog">
+        <button type="button" class="src-pill is-active" data-src="all">Semua <span id="cnt-all">20.324</span></button>
+        <button type="button" class="src-pill" data-src="52">52shuku <span id="cnt-52">10.155</span></button>
+        <button type="button" class="src-pill" data-src="jj">JJWXC <span id="cnt-jj">10.169</span></button>
+      </div>
+
+      <div class="filter-bar-row">
+        <div class="pool-status" id="pool-status" aria-live="polite">Memuat katalog…</div>
+        <div class="filter-bar-actions">
+          <button type="button" class="btn-ghost btn-sm" id="btn-reset-filter" hidden>Reset</button>
+          <button type="button" class="btn-outline btn-sm" id="btn-toggle-filter" aria-expanded="false" aria-controls="filter-drawer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span>Atur Filter</span>
+            <span class="filter-count-dot" id="filter-active-badge" hidden>0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-drawer" id="filter-drawer" hidden>
+        <div class="f-group">
+          <label class="f-label">Ketebalan Halaman</label>
+          <div class="pill-row" id="page-pills" role="group" aria-label="Filter ketebalan halaman">
+            <button type="button" class="pill is-active" data-pages="all">Semua</button>
+            <button type="button" class="pill" data-pages="lt100">&lt; 100</button>
+            <button type="button" class="pill" data-pages="ge50">≥ 50</button>
+            <button type="button" class="pill" data-pages="ge100">≥ 100</button>
+            <button type="button" class="pill" data-pages="ge200">≥ 200</button>
+            <button type="button" class="pill" data-pages="ge300">≥ 300</button>
+            <button type="button" class="pill" data-pages="ge500">≥ 500</button>
+          </div>
+        </div>
+
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label" for="genre-search">Genre</label>
+            <div class="combo-wrap">
+              <input type="search" id="genre-search" class="f-input" placeholder="Cari genre (mis. Modern, Xianxia…)" autocomplete="off">
+              <select id="genre-select" class="f-select" aria-label="Pilih genre">
+                <option value="">Semua Genre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="exclude-input">Tanpa Tag / Kata</label>
+            <input type="text" id="exclude-input" class="f-input" placeholder="Pisahkan koma, mis. horor, tragis, BE" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="f-group">
+          <div class="f-label-row">
+            <label class="f-label" for="tag-search">Tag Pilihan</label>
+            <div class="mode-mini" role="group" aria-label="Mode pencocokan tag">
+              <button type="button" class="mini-pill is-active" data-tagmode="and">DAN</button>
+              <button type="button" class="mini-pill" data-tagmode="or">ATAU</button>
+            </div>
+          </div>
+          <div class="pill-row" id="popular-tags"></div>
+          <div class="tag-picker-row">
+            <input type="search" id="tag-search" class="f-input" placeholder="Cari tag lain…" autocomplete="off">
+            <div class="tag-suggest" id="tag-suggest" hidden></div>
+          </div>
+          <div class="selected-tags" id="selected-tags" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Banner -->
+    <div class="load-banner" id="load-banner">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="load-text">Menyiapkan 20.324 novel dari 52shuku &amp; JJWXC…</span>
+    </div>
+
+    <!-- MODE 1: KOCOK & GACHA -->
+    <section class="game-panel" id="panel-gacha" role="tabpanel" aria-labelledby="tab-gacha">
+      <div class="card stage-card">
+        <div class="stage-head">
+          <h2>Kocok &amp; Gacha Gabungan</h2>
+          <p class="muted">Pilih gaya animasi lalu kocok 1 novel acak dari daftar filter aktif.</p>
+        </div>
+
+        <div class="anim-picker" role="group" aria-label="Pilih gaya animasi">
+          <button type="button" class="anim-btn is-active" data-anim="classic">Klasik</button>
+          <button type="button" class="anim-btn" data-anim="slot">Rol Slot</button>
+          <button type="button" class="anim-btn" data-anim="shelf">Tarik Rak</button>
+          <button type="button" class="anim-btn" data-anim="gacha">Gacha</button>
+        </div>
+
+        <button type="button" class="btn-primary btn-big" id="btn-kocok" disabled>
+          🎲 Kocok Sampul
+        </button>
+
+        <div id="gacha-result" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE 2: TURNAMEN BUKU -->
+    <section class="game-panel" id="panel-turnamen" role="tabpanel" aria-labelledby="tab-turnamen" hidden>
+      <div class="card stage-card">
+        <div class="stage-head">
+          <h2>Turnamen Buku · Adu 2 Novel</h2>
+          <p class="muted">Pilih yang paling menarik di tiap babak sampai tersisa 1 juara bacaan.</p>
+        </div>
+
+        <div id="tourney-setup" class="tourney-setup">
+          <div class="bracket-choice" role="group" aria-label="Jumlah peserta turnamen">
+            <button type="button" class="pill is-active" data-bracket="8">8 Buku (7 Laga)</button>
+            <button type="button" class="pill" data-bracket="16">16 Buku (15 Laga)</button>
+          </div>
+          <button type="button" class="btn-primary btn-big" id="btn-start-tourney" disabled>
+            🏆 Mulai Turnamen
+          </button>
+        </div>
+
+        <div id="tourney-arena" hidden></div>
+      </div>
+    </section>
+
+    <!-- MODE 3: KENCAN BUTA (KARTU MISTERI) -->
+    <section class="game-panel" id="panel-misteri" role="tabpanel" aria-labelledby="tab-misteri" hidden>
+      <div class="card stage-card">
+        <div class="stage-head">
+          <h2>Kencan Buta · Kartu Misteri</h2>
+          <p class="muted">Judul dan sampul disembunyikan. Pilih berdasarkan tag, ketebalan, dan potongan cerita—lalu ketuk kartu untuk membukanya!</p>
+        </div>
+
+        <div class="mystery-toolbar">
+          <button type="button" class="btn-primary" id="btn-deal-mystery" disabled>
+            ✨ Bagikan 3 Kartu Baru
+          </button>
+          <span class="muted small" id="mystery-hint">Ketuk salah satu kartu untuk membalik &amp; membuka judulnya.</span>
+        </div>
+
+        <div id="mystery-grid" class="mystery-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE 4: HARI INI & SIMPANAN -->
+    <section class="game-panel" id="panel-simpanan" role="tabpanel" aria-labelledby="tab-simpanan" hidden>
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Bacaan Hari Ini</h2>
+            <p class="muted small" id="daily-date-label">Rekomendasi harian (WIB)</p>
+          </div>
+          <div class="mode-mini" id="daily-src-pills" role="group" aria-label="Sumber bacaan hari ini">
+            <button type="button" class="mini-pill is-active" data-dsrc="all">Gabungan</button>
+            <button type="button" class="mini-pill" data-dsrc="52">52shuku</button>
+            <button type="button" class="mini-pill" data-dsrc="jj">JJWXC</button>
+          </div>
+        </div>
+        <div id="daily-card" class="result-slot"></div>
+      </div>
+
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Daftar Mau Dibaca <span class="count-chip" id="wish-count">0</span></h2>
+            <p class="muted small">Tersimpan di browser ini dari hasil mainmu.</p>
+          </div>
+          <div class="mode-mini" id="wish-filter-pills" role="group" aria-label="Filter daftar simpanan">
+            <button type="button" class="mini-pill is-active" data-wsrc="all">Semua</button>
+            <button type="button" class="mini-pill" data-wsrc="52">52shuku</button>
+            <button type="button" class="mini-pill" data-wsrc="jj">JJWXC</button>
+          </div>
+        </div>
+        <div id="wish-list" class="saved-list"></div>
+      </div>
+
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Riwayat Kocokan <span class="count-chip" id="hist-count">0</span></h2>
+            <p class="muted small">20 novel terakhir yang muncul agar tidak hilang.</p>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="btn-clear-hist" hidden>Bersihkan</button>
+        </div>
+        <div id="hist-list" class="saved-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Animation Overlay -->
+  <dialog id="anim-dialog" class="anim-dialog" aria-label="Mengocok sampul"></dialog>
+
+  <!-- Novel Detail Modal -->
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dlg-title">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-close" id="dlg-close" aria-label="Tutup">&times;</button>
+      <div id="dlg-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Consistent Koleksi Pustaka Footer (NO benzenbu link; Baihe Gacha active) -->
+  <footer class="dp-xfoot" data-dp-xfoot="2">
+    <nav class="dp-xfoot-links" aria-label="Daftar pustaka">
+      <a href="https://charlesskidd.github.io/baihe-book/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/></svg><span>Baihe Book</span></a>
+      <a href="https://charlesskidd.github.io/baihe-new-book/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>Baihe New Book</span></a>
+      <a href="https://charlesskidd.github.io/baihe-arsip/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5"/><path d="M10 12.5h4"/></svg><span>Baihe Arsip</span></a>
+      <a href="https://charlesskidd.github.io/52shuku-arsip/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.2L5.5 21V4a1 1 0 0 1 1-1z"/></svg><span>52shuku Arsip</span></a>
+      <a href="https://charlesskidd.github.io/grokbotarsip/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8"/><path d="M3 16.8l9 4.8 9-4.8"/></svg><span>Daftar Pustaka Utama</span></a>
+      <a href="https://charlesskidd.github.io/arsipgrokbot/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg><span>Arsip Grok Bot</span></a>
+      <a href="https://charlesskidd.github.io/baihe-jjwxc/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/><path d="M9 7h6M9 11h6"/></svg><span>Baihe JJWXC</span></a>
+      <span aria-current="page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Baihe Gacha</span></span>
+    </nav>
+    <span class="dp-xfoot-rule" aria-hidden="true"></span>
+    <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
+  </footer>
+
+  <script src="assets/app.js?v=1" defer></script>
+</body>
+</html>
