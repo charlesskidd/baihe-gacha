@@ -452,8 +452,20 @@
 
     const params = new URLSearchParams(window.location.search);
     const idParam = params.get("id");
+    const customParam = params.get("custom");
     if (idParam && BY_ID.has(idParam)) {
       selectBook(BY_ID.get(idParam));
+    } else if (customParam && customParam.trim()) {
+      inputMode = "custom";
+      customQuery = { text: customParam.trim().slice(0, 2000), tags: [] };
+      $("custom-synopsis").value = customQuery.text;
+      document.querySelectorAll("#kembaran-mode-pills [data-kmode]").forEach((x) => {
+        x.classList.toggle("is-active", x.getAttribute("data-kmode") === "custom");
+      });
+      $("kmode-catalog").hidden = true;
+      $("kmode-custom").hidden = false;
+      renderSelectedSource();
+      renderResults();
     } else {
       renderResults();
     }
