@@ -692,6 +692,12 @@
       document.querySelectorAll("#main .j-controls input, #main select, #main .j-controls button").forEach(el => el.disabled = false);
       $("j-subnav").querySelectorAll("button").forEach(el => el.disabled = false);
       readURL();
+      const initialQuery = (new URLSearchParams(location.search).get("q") || "").trim();
+      if (initialQuery && mode === "cari") {
+        $("j-search").value = initialQuery;
+        applySearch();
+        scrollTop();
+      }
     } catch (err) {
       console.error(err);
       $("j-loading").hidden = false;
