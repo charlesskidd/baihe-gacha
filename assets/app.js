@@ -334,7 +334,7 @@
         if (norm(META.tags[i][0]).includes(q)) matches.push([i, META.tags[i][0], META.tags[i][1]]);
       }
       if (!matches.length) {
-        tagSuggest.innerHTML = '<div style="padding:8px 10px;font-size:12.5px;color:#5b6d70">Tidak ada tag cocok.</div>';
+        tagSuggest.innerHTML = '<div style="padding:8px 10px;font-size:12.5px;color:var(--muted)">Tidak ada tag cocok.</div>';
       } else {
         tagSuggest.innerHTML = matches
           .map((m) => '<button type="button" data-picktag="' + m[0] + '">' + esc(m[1]) + "<span>" + fmt(m[2]) + "</span></button>")
@@ -490,7 +490,7 @@
       );
       anim.onfinish = () => setTimeout(closeAndFinish, 320);
     } else if (currentAnim === "shelf") {
-      const spineColors = ["#0f766e", "#255c56", "#3c4d7a", "#8a5634", "#5d4478", "#355d6e", "#275f58", "#4b6144", "#115e59"];
+      const spineColors = ["#1a8cd8", "#315f86", "#3c4d7a", "#8a5634", "#5d4478", "#355d6e", "#465d91", "#475569", "#115b8e"];
       const winIdx = 4;
       const heights = [138, 152, 144, 158, 164, 148, 156, 140, 150];
       dlg.innerHTML =
@@ -828,10 +828,10 @@
 
   // Roda Putar
   const wheelColors = [
-    ["#115e59", "#ffffff"], ["#ccfbf1", "#163033"],
-    ["#475569", "#ffffff"], ["#fef3c7", "#163033"],
-    ["#0f766e", "#ffffff"], ["#f0fdfa", "#163033"],
-    ["#dbeafe", "#163033"], ["#e2e8f0", "#163033"]
+    ["#125f96", "#ffffff"], ["#b6dffb", "#0f1419"],
+    ["#38444d", "#ffffff"], ["#e8f5fd", "#0f1419"],
+    ["#1a8cd8", "#ffffff"], ["#c4b5fd", "#0f1419"],
+    ["#6541a5", "#ffffff"], ["#dbeafe", "#0f1419"]
   ];
   let wheelBooks = [];
   let wheelVersion = -1;
@@ -895,7 +895,7 @@
         const p2 = point(start + step, 190);
         slices += '<path data-slice="' + i + '" d="M200 200 L' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) +
           ' A190 190 0 ' + (step > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2) +
-          ' Z" fill="' + col[0] + '" stroke="#ffffff" stroke-width="2"/>';
+          ' Z" fill="' + col[0] + '" stroke="var(--card)" stroke-width="2"/>';
       }
       const lines = shortWords(b[2]);
       slices += '<g data-wheel-label transform="rotate(' + mid + ' 200 200)" fill="' + col[1] + '" text-anchor="middle"><title>' + esc(b[2]) + '</title>' +
@@ -904,7 +904,7 @@
     });
     box.innerHTML = '<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div>' +
       '<svg id="wheel-svg" viewBox="0 0 400 400" role="img" aria-label="Roda putar novel">' +
-      '<circle cx="200" cy="200" r="197" fill="#ffffff" stroke="#99f6e4" stroke-width="4"/>' + slices +
+      '<circle cx="200" cy="200" r="197" fill="#ffffff" stroke="#b6dffb" stroke-width="4"/>' + slices +
       '</svg><div class="wheel-hub" aria-hidden="true">✦</div></div>';
       document.querySelectorAll("#wheel-svg g[data-wheel-label]").forEach((g) => {
       const n = wheelBooks.length;
@@ -1149,12 +1149,12 @@
         '<button type="button" class="peti-tile" data-chest="' + i + '" aria-label="Buka peti ' + (i + 1) + '">' +
         '<span class="peti-inner"><span class="peti-sealed">' +
         '<svg class="peti-icon" viewBox="0 0 64 56" aria-hidden="true">' +
-        '<path d="M8 23h48v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#0f766e"/>' +
-        '<path d="M8 22V18C8 10 14 6 22 6h20c8 0 14 4 14 12v4z" fill="#115e59"/>' +
-        '<path d="M7 21h50v7H7z" fill="#99f6e4"/>' +
-        '<path d="M17 7h5v45h-5zm25 0h5v45h-5z" fill="#5eead4" opacity=".75"/>' +
-        '<rect x="27" y="20" width="10" height="13" rx="2" fill="#fffbeb" stroke="#115e59" stroke-width="1.5"/>' +
-        '<circle cx="32" cy="26" r="1.6" fill="#115e59"/></svg>' +
+        '<path d="M8 23h48v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#1d9bf0"/>' +
+        '<path d="M8 22V18C8 10 14 6 22 6h20c8 0 14 4 14 12v4z" fill="#115b8e"/>' +
+        '<path d="M7 21h50v7H7z" fill="#b6dffb"/>' +
+        '<path d="M17 7h5v45h-5zm25 0h5v45h-5z" fill="#8ecdf5" opacity=".75"/>' +
+        '<rect x="27" y="20" width="10" height="13" rx="2" fill="#fffbeb" stroke="#115b8e" stroke-width="1.5"/>' +
+        '<circle cx="32" cy="26" r="1.6" fill="#115b8e"/></svg>' +
         '<span class="peti-label">Peti ' + (i + 1) + '</span></span>' +
         '<span class="peti-open" aria-hidden="true"><span class="peti-cover"></span>' +
         '<span class="peti-title">' + esc(c.b[2]) + '</span></span></span></button>'
@@ -1739,7 +1739,34 @@
   }
 
   // ---- Event Wiring ----
+  function bindThemeToggle() {
+    const order = ["light", "dim", "dark"];
+    const labels = { light: "Terang", dim: "Redup", dark: "Gelap" };
+    const bg = { light: "#ffffff", dim: "#15202b", dark: "#000000" };
+    const button = $("theme-toggle");
+    function apply(theme, persist) {
+      if (!order.includes(theme)) theme = "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      if (persist) saveLS("baihe_gacha_theme", theme);
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", bg[theme]);
+      const next = order[(order.indexOf(theme) + 1) % order.length];
+      $("theme-label").textContent = labels[theme];
+      const desc = "Tema: " + labels[theme] + ". Ganti ke " + labels[next];
+      button.setAttribute("aria-label", desc);
+      button.setAttribute("title", desc);
+    }
+    apply(document.documentElement.getAttribute("data-theme"), false);
+    button.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      apply(order[(order.indexOf(current) + 1) % order.length], true);
+    });
+    window.addEventListener("storage", e => {
+      if (e.key === "baihe_gacha_theme") apply(e.newValue, false);
+    });
+  }
+
   function bindEvents() {
+    bindThemeToggle();
     document.addEventListener("error", (e) => {
       const t = e.target;
       if (t && t.tagName === "IMG" && t.classList.contains("cv-img")) {
