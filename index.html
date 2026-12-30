@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#0f766e">
   <title>Baihe Gacha · Pustaka Acak 52shuku &amp; JJWXC</title>
   <meta name="description" content="Mini-game acak novel gabungan 52shuku dan JJWXC: Kocok &amp; Gacha, Turnamen Buku, Kencan Buta, dan Bacaan Hari Ini.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=2">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=3">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -30,7 +30,7 @@
           <small>52shuku &amp; JJWXC</small>
         </span>
       </a>
-      <div class="head-stat" id="head-stat" aria-live="polite">Memuat katalog…</div>
+      <button type="button" class="saved-header-btn" id="saved-header-btn" aria-haspopup="dialog" aria-controls="saved-drawer" disabled>♥ Simpanan (0)</button>
     </div>
   </header>
 
@@ -43,23 +43,14 @@
 
     <!-- 4-Mode Tab Bar (1 clean row on mobile) -->
     <nav class="mode-tabs" role="tablist" aria-label="Mode permainan">
-      <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" aria-controls="panel-gacha" id="tab-gacha" data-mode="gacha">
-        <span class="tab-ico" aria-hidden="true">🎲</span>
-        <span class="tab-lbl">Kocok</span>
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-turnamen" id="tab-turnamen" data-mode="turnamen">
-        <span class="tab-ico" aria-hidden="true">🏆</span>
-        <span class="tab-lbl">Turnamen</span>
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-misteri" id="tab-misteri" data-mode="misteri">
-        <span class="tab-ico" aria-hidden="true">🃏</span>
-        <span class="tab-lbl">Misteri</span>
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-simpanan" id="tab-simpanan" data-mode="simpanan">
-        <span class="tab-ico" aria-hidden="true">📅</span>
-        <span class="tab-lbl">Hari Ini</span>
-        <span class="tab-badge" id="wish-badge" hidden>0</span>
-      </button>
+      <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" aria-controls="panel-gacha" id="tab-gacha" data-mode="gacha"><span class="tab-ico" aria-hidden="true">🎲</span><span class="tab-lbl">Kocok</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-gacha5" id="tab-gacha5" data-mode="gacha5"><span class="tab-ico" aria-hidden="true">🎴</span><span class="tab-lbl">Gacha 5×</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-roda" id="tab-roda" data-mode="roda"><span class="tab-ico" aria-hidden="true">🎡</span><span class="tab-lbl">Roda Putar</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-turnamen" id="tab-turnamen" data-mode="turnamen"><span class="tab-ico" aria-hidden="true">🏆</span><span class="tab-lbl">Turnamen</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-misteri" id="tab-misteri" data-mode="misteri"><span class="tab-ico" aria-hidden="true">🃏</span><span class="tab-lbl">Misteri</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-geser" id="tab-geser" data-mode="geser"><span class="tab-ico" aria-hidden="true">👉</span><span class="tab-lbl">Geser</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-peti" id="tab-peti" data-mode="peti"><span class="tab-ico" aria-hidden="true">🎁</span><span class="tab-lbl">Peti 3×3</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-amplop" id="tab-amplop" data-mode="amplop"><span class="tab-ico" aria-hidden="true">✉️</span><span class="tab-lbl">Amplop</span></button>
     </nav>
 
     <!-- Shared Collapsible Filter Bar -->
@@ -201,23 +192,76 @@
       </div>
     </section>
 
-    <!-- MODE 4: HARI INI & SIMPANAN -->
-    <section class="game-panel" id="panel-simpanan" role="tabpanel" aria-labelledby="tab-simpanan" hidden>
+    <!-- MODE: GACHA 5X -->
+    <section class="game-panel" id="panel-gacha5" role="tabpanel" aria-labelledby="tab-gacha5" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Gacha 5×</h2><p class="muted">Satu tarikan membuka lima novel acak dari filter aktif.</p></div>
+        <button type="button" class="btn-primary btn-big" id="btn-g5" disabled>⚄ Tarik 5 Novel</button>
+        <p id="g5-note" class="muted small extra-note"></p>
+        <div id="g5-grid" class="g5-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: RODA PUTAR -->
+    <section class="game-panel" id="panel-roda" role="tabpanel" aria-labelledby="tab-roda" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Roda Putar</h2><p class="muted">Putar roda dan lihat novel mana yang ditunjuk panah.</p></div>
+        <div id="wheel-box"></div>
+        <p id="wheel-status" class="wheel-status" aria-live="polite"></p>
+        <div class="extra-controls" id="wheel-controls">
+          <button type="button" class="btn-primary" id="btn-wheel" disabled>🎡 Putar Roda</button>
+          <button type="button" class="btn-outline" id="btn-wheel-reset" disabled>Acak Isi Roda</button>
+        </div>
+        <div id="wheel-result" class="result-slot" aria-live="polite"></div>
+        <ol id="wheel-legend" class="wheel-legend"></ol>
+      </div>
+    </section>
+
+    <!-- MODE: GESER CEPAT -->
+    <section class="game-panel" id="panel-geser" role="tabpanel" aria-labelledby="tab-geser" hidden>
       <div class="card stage-card">
         <div class="stage-head-row">
-          <div>
-            <h2>Bacaan Hari Ini</h2>
-            <p class="muted small" id="daily-date-label">Rekomendasi harian (WIB)</p>
-          </div>
-          <div class="mode-mini" id="daily-src-pills" role="group" aria-label="Sumber bacaan hari ini">
-            <button type="button" class="mini-pill is-active" data-dsrc="all">Gabungan</button>
-            <button type="button" class="mini-pill" data-dsrc="52">52shuku</button>
-            <button type="button" class="mini-pill" data-dsrc="jj">JJWXC</button>
-          </div>
+          <div><h2>Geser Cepat</h2><p class="muted small">Geser ke kiri untuk melewati, ke kanan untuk menyimpan.</p></div>
         </div>
-        <div id="daily-card" class="result-slot"></div>
+        <div class="swipe-counter-row"><span id="swipe-counters" aria-live="polite">Disimpan: 0 · Dilewati: 0</span><button type="button" class="btn-ghost btn-sm" id="btn-swipe-reset">Reset hitungan</button></div>
+        <div id="swipe-stack" class="swipe-stack"></div>
+        <div id="swipe-actions" class="swipe-actions" hidden>
+          <button type="button" class="btn-outline" id="btn-swipe-skip">✕ Lewati</button>
+          <button type="button" class="btn-primary" id="btn-swipe-save">♥ Simpan ke Mau Dibaca</button>
+        </div>
       </div>
+    </section>
 
+    <!-- MODE: PETI 3X3 -->
+    <section class="game-panel" id="panel-peti" role="tabpanel" aria-labelledby="tab-peti" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Peti 3×3</h2><p class="muted">Ketuk peti mana saja untuk membuka novel di dalamnya.</p></div>
+        <p id="peti-status" class="muted small" aria-live="polite"></p>
+        <div id="peti-grid" class="peti-grid"></div>
+        <div class="extra-controls">
+          <button type="button" class="btn-primary" id="btn-peti-all" disabled>Buka Semua</button>
+          <button type="button" class="btn-outline" id="btn-peti-new" disabled>Acak 9 Peti Baru</button>
+        </div>
+        <div id="peti-preview" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: BUKA AMPLOP -->
+    <section class="game-panel" id="panel-amplop" role="tabpanel" aria-labelledby="tab-amplop" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Buka Amplop</h2><p class="muted">Di balik setiap segel ada novel acak dari filter aktif. Pilih amplopmu!</p></div>
+        <div id="amplop-grid" class="amplop-grid"></div>
+        <p id="amplop-status" class="amplop-status" aria-live="polite"></p>
+        <button type="button" class="btn-primary btn-big" id="btn-amplop-new" disabled>✉ Siapkan 3 Amplop Baru</button>
+        <div id="amplop-preview" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="saved-drawer" class="saved-drawer" aria-labelledby="saved-drawer-title">
+    <div class="saved-drawer-head"><h2 id="saved-drawer-title">Simpanan &amp; Riwayat</h2><button type="button" class="saved-close" id="saved-close" aria-label="Tutup simpanan">&times;</button></div>
+    <div class="saved-drawer-body">
       <div class="card stage-card">
         <div class="stage-head-row">
           <div>
@@ -243,8 +287,26 @@
         </div>
         <div id="hist-list" class="saved-list"></div>
       </div>
-    </section>
-  </main>
+    <details class="saved-daily"><summary>Bacaan Hari Ini</summary>
+
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Bacaan Hari Ini</h2>
+            <p class="muted small" id="daily-date-label">Rekomendasi harian (WIB)</p>
+          </div>
+          <div class="mode-mini" id="daily-src-pills" role="group" aria-label="Sumber bacaan hari ini">
+            <button type="button" class="mini-pill is-active" data-dsrc="all">Gabungan</button>
+            <button type="button" class="mini-pill" data-dsrc="52">52shuku</button>
+            <button type="button" class="mini-pill" data-dsrc="jj">JJWXC</button>
+          </div>
+        </div>
+        <div id="daily-card" class="result-slot"></div>
+      </div>
+
+</details>
+    </div>
+  </dialog>
 
   <!-- Animation Overlay -->
   <dialog id="anim-dialog" class="anim-dialog" aria-label="Mengocok sampul"></dialog>
@@ -273,6 +335,6 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/app.js?v=2" defer></script>
+  <script src="assets/app.js?v=3" defer></script>
 </body>
 </html>

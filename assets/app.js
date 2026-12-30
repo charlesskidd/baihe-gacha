@@ -188,7 +188,7 @@
   function addHistory(id) {
     historyList = [id, ...historyList.filter((x) => x !== id)].slice(0, 20);
     saveLSJson(LS_HIST, historyList);
-    if (currentMode === "simpanan") renderSimpananLists();
+    if ($("saved-drawer") && $("saved-drawer").open) renderSimpananLists();
   }
 
   function syncWishButtons() {
@@ -197,6 +197,7 @@
       badge.textContent = String(wishlist.length);
       badge.hidden = wishlist.length === 0;
     }
+    updateSavedHeader();
     document.querySelectorAll("[data-wish]").forEach((btn) => {
       const id = btn.getAttribute("data-wish");
       const saved = isSaved(id);
@@ -266,6 +267,7 @@
     });
 
     updateFilterUI();
+    extraFiltersChanged();
   }
 
   function updateFilterUI() {
@@ -848,6 +850,646 @@
     }
   }
 
+  // ---- Additional game modes ----
+  let filterVersion = 0;
+
+  function newSample(count, exclude) {
+    const excluded = new Set(exclude || []);
+    const countWanted = Math.min(count, POOL.length);
+    const indices = new Set();
+    const picked = [];
+    const available = POOL.length;
+    const maxTries = 200;
+    // Partial Fisher-Yates on a sparse map keeps sampling fast for large catalogs.
+    const pool = excluded.size && available - Array.from(excluded).filter(id => POOL_IDS.has(id)).length >= countWanted
+      ? null : POOL;
+    if (!pool) {
+      let tries = 0;
+      while (picked.length < countWanted && tries++ < maxTries) {
+        const i = Math.floor(Math.random() * available);
+        if (!indices.has(i) && !excluded.has(POOL[i][0])) {
+          indices.add(i);
+          picked.push(POOL[i]);
+        }
+      }
+      if (picked.length === countWanted) return picked;
+    }
+    const source = (pool || POOL.filter(b => !excluded.has(b[0])));
+    const swaps = new Map();
+    const out = [];
+    let n = source.length;
+    while (out.length < Math.min(count, n) && n > 0) {
+      const j = Math.floor(Math.random() * n);
+      const val = swaps.has(j) ? swaps.get(j) : source[j];
+      out.push(val);
+      n--;
+      swaps.set(j, swaps.has(n) ? swaps.get(n) : source[n]);
+      swaps.delete(j);
+    }
+    return out;
+  }
+
+  let POOL_IDS = new Set();
+  const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const emptyHTML = '<div class="empty-box">Tidak ada novel yang cocok dengan filter saat ini. Ubah atau reset filter untuk bermain.</div>';
+
+  function badgesHTML(b) {
+    return '<div class="result-badges"><span class="src-badge ' + srcClass(b) + '">' + esc(srcName(b)) + '</span>' +
+      (b[5] ? '<span class="meta-pill">' + fmt(b[5]) + ' hal.</span>' : '') + '</div>';
+  }
+  function smallTags(b, n) {
+    const tags = tagNames(b).slice(0, n || 3);
+    return tags.length ? '<div class="tag-row">' + tags.map(t => '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
+  }
+  function wishHTML(b) {
+    const saved = isSaved(b[0]);
+    return '<button type="button" class="btn-outline btn-sm' + (saved ? ' is-saved' : '') + '" data-wish="' + esc(b[0]) + '">' +
+      (saved ? '✓ Tersimpan' : '+ Mau Dibaca') + '</button>';
+  }
+  function readHTML(b) {
+    return '<a class="btn-outline btn-sm" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a>';
+  }
+  function previewHTML(b) {
+    return '<article class="result-card preview-pop" data-book="' + esc(b[0]) + '">' +
+      '<div class="result-top">' + coverHTML(b) + '<div class="result-info">' + badgesHTML(b) +
+      '<h3 class="result-title">' + esc(b[2]) + '</h3><p class="result-author">oleh ' + esc(b[4]) + '</p>' +
+      smallTags(b, 5) + '</div></div>' +
+      (b[11] ? '<p class="result-teaser">' + esc(b[11]) + '</p>' : '') +
+      '<div class="preview-actions"><button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Lihat Detail</button>' +
+      wishHTML(b) + readHTML(b) + '</div></article>';
+  }
+
+  // Gacha 5x
+  let g5Timer = null;
+  let g5Last = [];
+  function drawGacha5() {
+    clearTimeout(g5Timer);
+    const box = $("g5-grid");
+    const btn = $("btn-g5");
+    if (!READY || !POOL.length) {
+      box.innerHTML = emptyHTML;
+      $("g5-note").textContent = "";
+      btn.disabled = true;
+      return;
+    }
+    const books = newSample(5, g5Last);
+    g5Last = books.map(b => b[0]);
+    books.slice().reverse().forEach(b => addHistory(b[0]));
+    $("g5-note").textContent = books.length < 5 ? "Filter ini hanya memiliki " + books.length + " novel yang cocok." : "";
+    box.innerHTML = books.map((b, i) =>
+      '<div class="g5-card" data-book="' + esc(b[0]) + '" style="--delay:' + (i * 110) + 'ms">' +
+      '<div class="g5-inner"><article class="g5-front">' +
+      '<div class="g5-top">' + coverHTML(b) + '<div class="result-info">' + badgesHTML(b) +
+      '<h3 class="g5-title">' + esc(b[2]) + '</h3>' + smallTags(b, 3) + '</div></div>' +
+      '<div class="g5-actions"><button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Detail</button>' +
+      wishHTML(b) + readHTML(b) + '</div></article>' +
+      '<div class="g5-back" aria-hidden="true"><span>✦</span><small>' + (i + 1) + ' / ' + books.length + '</small></div>' +
+      '</div></div>'
+    ).join('');
+    btn.textContent = "⚄ Tarik 5 Lagi";
+    btn.disabled = true;
+    const duration = prefersReduced() ? 0 : 1050;
+    $("panel-gacha5").setAttribute("data-state", "revealing");
+    g5Timer = setTimeout(() => {
+      $("panel-gacha5").setAttribute("data-state", "done");
+      btn.disabled = !READY || !POOL.length;
+    }, duration);
+  }
+
+  // Roda Putar
+  const wheelColors = [
+    ["#115e59", "#ffffff"], ["#ccfbf1", "#163033"],
+    ["#475569", "#ffffff"], ["#fef3c7", "#163033"],
+    ["#0f766e", "#ffffff"], ["#f0fdfa", "#163033"],
+    ["#dbeafe", "#163033"], ["#e2e8f0", "#163033"]
+  ];
+  let wheelBooks = [];
+  let wheelVersion = -1;
+  let wheelAngle = 0;
+  let wheelSpinning = false;
+  let wheelRaf = 0;
+
+  function shortWords(title) {
+    const words = String(title || "").trim().split(/\s+/);
+    const lines = [];
+    let truncated = false;
+    for (const w of words) {
+      let word = w.length > 10 ? w.slice(0, 9) + "…" : w;
+      const last = lines.length - 1;
+      if (last >= 0 && (lines[last] + " " + word).length <= 10) lines[last] += " " + word;
+      else if (lines.length < 3) lines.push(word);
+      else { truncated = true; break; }
+      if (word !== w) { truncated = true; break; }
+    }
+    if (truncated && lines.length) {
+      const last = lines.length - 1;
+      lines[last] = lines[last].replace(/…$/, "").slice(0, 9) + "…";
+    }
+    // Wider outer positions are better for longer text.
+    return lines;
+  }
+
+  function resetWheel() {
+    if (wheelSpinning) {
+      cancelAnimationFrame(wheelRaf);
+      wheelSpinning = false;
+    }
+    wheelVersion = filterVersion;
+    wheelAngle = 0;
+    const previous = wheelBooks.map(b => b[0]);
+    wheelBooks = READY ? newSample(8, previous) : [];
+    $("wheel-result").innerHTML = "";
+    const box = $("wheel-box");
+    if (!wheelBooks.length) {
+      box.innerHTML = emptyHTML;
+    $("wheel-legend").innerHTML = "";
+      $("wheel-status").textContent = "";
+      updateWheelButtons();
+      return;
+    }
+    const n = wheelBooks.length;
+    const step = 360 / n;
+    const point = (deg, r) => {
+      const a = (deg - 90) * Math.PI / 180;
+      return [200 + r * Math.cos(a), 200 + r * Math.sin(a)];
+    };
+    let slices = "";
+    wheelBooks.forEach((b, i) => {
+      const col = wheelColors[i % wheelColors.length];
+      const start = i * step;
+      const mid = start + step / 2;
+      if (n === 1) {
+        slices += '<circle cx="200" cy="200" r="190" fill="' + col[0] + '"/>';
+      } else {
+        const p1 = point(start, 190);
+        const p2 = point(start + step, 190);
+        slices += '<path data-slice="' + i + '" d="M200 200 L' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) +
+          ' A190 190 0 ' + (step > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2) +
+          ' Z" fill="' + col[0] + '" stroke="#ffffff" stroke-width="2"/>';
+      }
+      const lines = shortWords(b[2]);
+      slices += '<g data-wheel-label transform="rotate(' + mid + ' 200 200)" fill="' + col[1] + '" text-anchor="middle"><title>' + esc(b[2]) + '</title>' +
+        '<text x="200" y="145" font-size="16" font-weight="800">' + (i + 1) + '</text>' +
+        lines.map((line, j) => '<text x="200" y="' + (58 + j * 22) + '" font-size="15" font-weight="700">' + esc(line) + '</text>').join('') + '</g>';
+    });
+    box.innerHTML = '<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div>' +
+      '<svg id="wheel-svg" viewBox="0 0 400 400" role="img" aria-label="Roda putar novel">' +
+      '<circle cx="200" cy="200" r="197" fill="#ffffff" stroke="#99f6e4" stroke-width="4"/>' + slices +
+      '</svg><div class="wheel-hub" aria-hidden="true">✦</div></div>';
+      document.querySelectorAll("#wheel-svg g[data-wheel-label]").forEach((g) => {
+      const n = wheelBooks.length;
+      g.querySelectorAll("text").forEach((t) => {
+        const y = Number(t.getAttribute("y"));
+        const radius = 200 - y + 4;
+        const available = n === 1 ? 220 : Math.max(35, 2 * (radius - 8) * Math.tan(Math.PI / n) - 10);
+        const width = t.getComputedTextLength();
+        if (width > available) {
+          const fs = parseFloat(t.getAttribute("font-size"));
+          if (width * 0.78 <= available) t.setAttribute("font-size", String(fs * available / width));
+          else {
+            t.setAttribute("font-size", String(fs * .78));
+            let value = t.textContent.replace(/…$/, "");
+            while (value.length > 1 && t.getComputedTextLength() > available) {
+              value = value.slice(0, -1);
+              t.textContent = value + "…";
+            }
+          }
+        }
+      });
+    });
+    $("wheel-legend").innerHTML = wheelBooks.map((b, i) =>
+      '<li data-wheel-item="' + i + '"><span class="wheel-num" style="background:' + wheelColors[i][0] + ';color:' + wheelColors[i][1] + '">' +
+      (i + 1) + '</span><span>' + esc(b[2]) + '</span></li>').join('');
+    $("wheel-status").textContent = n === 8 ? "8 novel siap diputar." : "Filter ini memiliki " + n + " novel yang cocok.";
+    updateWheelButtons();
+  }
+
+  function updateWheelButtons() {
+    $("btn-wheel").disabled = wheelSpinning || !READY || !wheelBooks.length;
+    $("btn-wheel-reset").disabled = wheelSpinning || !READY || !POOL.length;
+  }
+
+  function spinWheel() {
+    if (wheelSpinning || !READY || !POOL.length) return;
+    if (wheelVersion !== filterVersion) {
+      resetWheel();
+      return;
+    }
+    const svg = $("wheel-svg");
+    if (!svg || !wheelBooks.length) return;
+    wheelSpinning = true;
+    updateWheelButtons();
+    $("wheel-result").innerHTML = "";
+    document.querySelectorAll("#wheel-legend li").forEach(el => el.classList.remove("is-winner"));
+    const winner = Math.floor(Math.random() * wheelBooks.length);
+    const step = 360 / wheelBooks.length;
+    // Land near the center of the chosen slice, well inside its boundaries.
+    const center = winner * step + step * (0.35 + Math.random() * 0.3);
+    const start = ((wheelAngle % 360) + 360) % 360;
+    const target = ((-center % 360) + 360) % 360;
+    const delta = ((target - start) % 360 + 360) % 360;
+    const end = start + 360 * 5 + delta;
+    const duration = prefersReduced() ? 0 : 2500;
+    const t0 = performance.now();
+    $("wheel-status").textContent = "Memutar roda…";
+
+    function finish() {
+      wheelAngle = end % 360;
+      svg.style.transform = "rotate(" + wheelAngle + "deg)";
+      wheelSpinning = false;
+      const b = wheelBooks[winner];
+      addHistory(b[0]);
+      const item = $("wheel-legend").querySelector('[data-wheel-item="' + winner + '"]');
+      if (item) item.classList.add("is-winner");
+      $("wheel-status").textContent = "Roda berhenti di nomor " + (winner + 1) + "!";
+      $("wheel-result").innerHTML = previewHTML(b) +
+        '<div class="wheel-result-actions"><button type="button" class="btn-primary" data-wheel-again>🎡 Putar Lagi</button>' +
+        '<button type="button" class="btn-outline" data-wheel-refresh>Acak Isi Roda</button></div>';
+      $("wheel-result").setAttribute("data-winner", String(winner));
+      $("btn-wheel").textContent = "🎡 Putar Lagi";
+      updateWheelButtons();
+      $("wheel-controls").hidden = true;
+    }
+    if (!duration) {
+      finish();
+      return;
+    }
+    function frame(now) {
+      const p = Math.min(1, Math.max(0, (now - t0) / duration));
+      const eased = 1 - Math.pow(1 - p, 4);
+      wheelAngle = start + (end - start) * eased;
+      svg.style.transform = "rotate(" + wheelAngle + "deg)";
+      if (p < 1) wheelRaf = requestAnimationFrame(frame);
+      else finish();
+    }
+    wheelRaf = requestAnimationFrame(frame);
+  }
+
+  function refreshWheel() {
+    $("wheel-controls").hidden = false;
+    $("btn-wheel").textContent = "🎡 Putar Roda";
+    resetWheel();
+  }
+
+  // Geser Cepat
+  let swipeBook = null;
+  let swipeLast = null;
+  let swipeSaved = 0;
+  let swipeSkipped = 0;
+  let swipeBusy = false;
+  let swipeTimer = null;
+  let swipeVersion = -1;
+
+  function updateSwipeCounters() {
+    $("swipe-counters").textContent = "Disimpan: " + swipeSaved + " · Dilewati: " + swipeSkipped;
+  }
+
+  function nextSwipe() {
+    clearTimeout(swipeTimer);
+    swipeBusy = false;
+    swipeVersion = filterVersion;
+    updateSwipeCounters();
+    const box = $("swipe-stack");
+    const buttons = $("swipe-actions");
+    if (!READY || !POOL.length) {
+      swipeBook = null;
+      box.innerHTML = emptyHTML;
+      buttons.hidden = true;
+      return;
+    }
+    swipeBook = newSample(1, swipeLast ? [swipeLast] : [])[0];
+    swipeLast = swipeBook[0];
+    const b = swipeBook;
+    addHistory(b[0]);
+    box.innerHTML = '<article class="swipe-card" id="swipe-card" data-book="' + esc(b[0]) + '">' +
+      '<span class="swipe-stamp stamp-save" aria-hidden="true">♥ Simpan</span>' +
+      '<span class="swipe-stamp stamp-skip" aria-hidden="true">✕ Lewati</span>' +
+      coverHTML(b) + '<div class="swipe-copy">' + badgesHTML(b) +
+      '<h3 class="result-title">' + esc(b[2]) + '</h3>' +
+      '<p class="result-author">oleh ' + esc(b[4]) + '</p>' + smallTags(b, 4) +
+      '<p class="result-teaser">' + esc(b[11] || "Sinopsis belum tersedia.") + '</p>' +
+      '<button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Sinopsis</button>' +
+      '</div></article>';
+    buttons.hidden = false;
+    bindSwipeDrag($("swipe-card"));
+  }
+
+  function decideSwipe(save) {
+    if (swipeBusy || !swipeBook) return;
+    swipeBusy = true;
+    if (save) {
+      swipeSaved++;
+      if (!isSaved(swipeBook[0])) toggleWishlist(swipeBook[0]);
+    } else {
+      swipeSkipped++;
+    }
+    updateSwipeCounters();
+    const card = $("swipe-card");
+    const dir = save ? 1 : -1;
+    if (!card || prefersReduced()) {
+      nextSwipe();
+      return;
+    }
+    card.classList.add(save ? "show-save" : "show-skip");
+    card.style.transition = "transform .22s ease-in, opacity .22s ease-in";
+    card.style.transform = "translateX(" + (dir * 130) + "%) rotate(" + (dir * 18) + "deg)";
+    card.style.opacity = "0";
+    swipeTimer = setTimeout(nextSwipe, 220);
+  }
+
+  function bindSwipeDrag(card) {
+    let active = false, startX = 0, startY = 0, dx = 0, dy = 0, pointer = null;
+    let horizontal = false, suppressClick = false;
+    card.addEventListener("pointerdown", e => {
+      if (swipeBusy || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (e.target.closest("button, a")) return;
+      active = true;
+      horizontal = false;
+      suppressClick = false;
+      startX = e.clientX; startY = e.clientY;
+      dx = 0; dy = 0;
+      pointer = e.pointerId;
+      card.style.transition = "none";
+    });
+    card.addEventListener("pointermove", e => {
+      if (!active || e.pointerId !== pointer || swipeBusy) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      if (!horizontal) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          active = false;
+          return;
+        }
+        if (Math.abs(dx) < 8) return;
+        horizontal = true;
+        try { card.setPointerCapture(pointer); } catch {}
+      }
+      e.preventDefault();
+      card.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 22) + "deg)";
+      card.querySelector(".stamp-save").style.opacity = String(Math.max(0, Math.min(1, dx / 80)));
+      card.querySelector(".stamp-skip").style.opacity = String(Math.max(0, Math.min(1, -dx / 80)));
+    });
+    function release(e, cancelled) {
+      if (!active || e.pointerId !== pointer) return;
+      active = false;
+      suppressClick = horizontal;
+      if (!cancelled && horizontal && Math.abs(dx) >= Math.min(90, card.offsetWidth * 0.23)) {
+        decideSwipe(dx > 0);
+      } else {
+        card.style.transition = "transform .2s ease";
+        card.style.transform = "";
+        card.querySelector(".stamp-save").style.opacity = "";
+        card.querySelector(".stamp-skip").style.opacity = "";
+      }
+    }
+    card.addEventListener("pointerup", e => release(e, false));
+    card.addEventListener("pointercancel", e => release(e, true));
+    card.addEventListener("click", e => {
+      if (suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+    card.addEventListener("dragstart", e => e.preventDefault());
+  }
+
+  // Peti 3x3
+  let chests = [];
+  let chestTimers = [];
+  let chestVersion = -1;
+
+  function clearChestTimers() {
+    chestTimers.forEach(clearTimeout);
+    chestTimers = [];
+  }
+
+  function dealChests() {
+    clearChestTimers();
+    chestVersion = filterVersion;
+    const books = READY ? newSample(9, chests.map(c => c.b[0])) : [];
+    chests = books.map(b => ({ b, open: false }));
+    $("peti-preview").innerHTML = "";
+    const grid = $("peti-grid");
+    if (!chests.length) {
+      grid.innerHTML = '<div class="peti-empty">' + emptyHTML + '</div>';
+      $("peti-status").textContent = "";
+    } else {
+      grid.innerHTML = chests.map((c, i) =>
+        '<button type="button" class="peti-tile" data-chest="' + i + '" aria-label="Buka peti ' + (i + 1) + '">' +
+        '<span class="peti-inner"><span class="peti-sealed">' +
+        '<svg class="peti-icon" viewBox="0 0 64 56" aria-hidden="true">' +
+        '<path d="M8 23h48v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#0f766e"/>' +
+        '<path d="M8 22V18C8 10 14 6 22 6h20c8 0 14 4 14 12v4z" fill="#115e59"/>' +
+        '<path d="M7 21h50v7H7z" fill="#99f6e4"/>' +
+        '<path d="M17 7h5v45h-5zm25 0h5v45h-5z" fill="#5eead4" opacity=".75"/>' +
+        '<rect x="27" y="20" width="10" height="13" rx="2" fill="#fffbeb" stroke="#115e59" stroke-width="1.5"/>' +
+        '<circle cx="32" cy="26" r="1.6" fill="#115e59"/></svg>' +
+        '<span class="peti-label">Peti ' + (i + 1) + '</span></span>' +
+        '<span class="peti-open" aria-hidden="true"><span class="peti-cover"></span>' +
+        '<span class="peti-title">' + esc(c.b[2]) + '</span></span></span></button>'
+      ).join('');
+      updateChestStatus();
+    }
+    $("btn-peti-new").disabled = !READY || !POOL.length;
+    $("btn-peti-all").disabled = !chests.length;
+  }
+
+  function updateChestStatus() {
+    const n = chests.filter(c => c.open).length;
+    $("peti-status").textContent = n + " dari " + chests.length + " peti terbuka";
+  }
+
+  function openChest(i, showPreview) {
+    const c = chests[i];
+    if (!c) return;
+    const tile = $("peti-grid").querySelector('[data-chest="' + i + '"]');
+    if (!c.open) {
+      c.open = true;
+      addHistory(c.b[0]);
+      tile.querySelector(".peti-cover").innerHTML = coverHTML(c.b);
+      tile.classList.add("is-open");
+      tile.setAttribute("aria-label", "Peti " + (i + 1) + ": " + c.b[2]);
+      tile.setAttribute("data-book", c.b[0]);
+      updateChestStatus();
+    }
+    if (showPreview) selectChest(i);
+    if (chests.every(x => x.open)) $("btn-peti-all").disabled = true;
+  }
+
+  function selectChest(i) {
+    const c = chests[i];
+    if (!c) return;
+    document.querySelectorAll(".peti-tile").forEach(t => t.classList.toggle("is-selected", Number(t.getAttribute("data-chest")) === i));
+    $("peti-preview").innerHTML = '<p class="peti-preview-label">✦ Isi Peti ' + (i + 1) + '</p>' + previewHTML(c.b);
+  }
+
+  function openAllChests() {
+    clearChestTimers();
+    const remaining = chests.map((c, i) => c.open ? -1 : i).filter(i => i >= 0);
+    if (!remaining.length) return;
+    $("btn-peti-all").disabled = true;
+    remaining.forEach((i, order) => {
+      chestTimers.push(setTimeout(() => {
+        openChest(i, false);
+        if (order === remaining.length - 1 && !$("peti-preview").innerHTML) selectChest(remaining[0]);
+      }, prefersReduced() ? 0 : order * 90));
+    });
+  }
+
+  // ---- Buka Amplop ----
+  let envelopes = [];
+  let envelopeVersion = -1;
+  let envelopeTimer = null;
+
+  function dealEnvelopes() {
+    clearTimeout(envelopeTimer);
+    envelopeVersion = filterVersion;
+    const books = READY ? newSample(3, envelopes.map(e => e.b[0])) : [];
+    envelopes = books.map(b => ({ b, open: false }));
+    $("amplop-preview").innerHTML = "";
+    $("btn-amplop-new").disabled = !READY || !POOL.length;
+    if (!envelopes.length) {
+      $("amplop-grid").innerHTML = '<div class="amplop-empty">' + emptyHTML + '</div>';
+      $("amplop-status").textContent = "";
+      return;
+    }
+    const roman = ["I", "II", "III"];
+    $("amplop-grid").innerHTML = envelopes.map((e, i) =>
+      '<button type="button" class="amplop" data-envelope="' + i + '" aria-label="Buka Amplop ' + roman[i] + '" aria-pressed="false">' +
+      '<span class="env-back"></span>' +
+      '<span class="env-letter" aria-hidden="true"><span class="env-letter-mini"></span></span>' +
+      '<span class="env-front" aria-hidden="true"></span>' +
+      '<span class="env-flap" aria-hidden="true"></span>' +
+      '<span class="env-seal" aria-hidden="true">✦</span>' +
+      '<span class="env-label">Amplop ' + roman[i] + '</span>' +
+      '</button>').join('');
+    $("amplop-status").textContent = "Pilih salah satu amplop untuk membuka suratnya.";
+  }
+
+  function openEnvelope(i) {
+    const e = envelopes[i];
+    if (!e) return;
+    clearTimeout(envelopeTimer);
+    const roman = ["I", "II", "III"];
+    const first = !e.open;
+    document.querySelectorAll(".amplop").forEach((el, n) => {
+      el.classList.toggle("is-selected", n === i);
+      el.setAttribute("aria-pressed", n === i ? "true" : "false");
+    });
+    const el = $("amplop-grid").querySelector('[data-envelope="' + i + '"]');
+    if (first) {
+      e.open = true;
+      addHistory(e.b[0]);
+      el.querySelector(".env-letter-mini").innerHTML = coverHTML(e.b);
+      el.classList.add("is-open");
+      el.setAttribute("aria-label", "Amplop " + roman[i] + ": " + e.b[2]);
+    }
+    const count = envelopes.filter(x => x.open).length;
+    $("amplop-status").textContent = count < envelopes.length
+      ? count + " dari " + envelopes.length + " amplop terbuka. Ketuk amplop lain untuk mengintip isinya."
+      : "Semua amplop sudah terbuka.";
+    const render = () => {
+      $("amplop-preview").innerHTML = '<div class="amplop-result"><p class="peti-preview-label">✉ Isi Amplop ' + roman[i] + '</p>' +
+        previewHTML(e.b) + '</div>';
+    };
+    if (first && !prefersReduced()) {
+      $("amplop-preview").innerHTML = "";
+      envelopeTimer = setTimeout(render, 650);
+    } else render();
+  }
+
+  function enterExtraMode(mode) {
+    if (!READY) return;
+    if (mode === "roda" && (wheelVersion !== filterVersion || !wheelBooks.length)) refreshWheel();
+    if (mode === "geser" && (swipeVersion !== filterVersion || !swipeBook)) nextSwipe();
+    if (mode === "peti" && chestVersion !== filterVersion) dealChests();
+    if (mode === "amplop" && envelopeVersion !== filterVersion) dealEnvelopes();
+  }
+
+  function extraFiltersChanged() {
+    if (!READY) return;
+    filterVersion++;
+    POOL_IDS = new Set(POOL.map(b => b[0]));
+    clearTimeout(g5Timer);
+    g5Last = [];
+    $("g5-grid").innerHTML = POOL.length ? '<div class="empty-box g5-placeholder">Tarik lima novel acak dari filter aktif.</div>' : emptyHTML;
+    $("g5-note").textContent = "";
+    $("btn-g5").textContent = "⚄ Tarik 5 Novel";
+    $("btn-g5").disabled = !POOL.length;
+    $("panel-gacha5").removeAttribute("data-state");
+    cancelAnimationFrame(wheelRaf);
+    wheelSpinning = false;
+    wheelVersion = -1;
+    clearTimeout(swipeTimer);
+    swipeBusy = false;
+    swipeVersion = -1;
+    clearChestTimers();
+    chestVersion = -1;
+    clearTimeout(envelopeTimer);
+    envelopeVersion = -1;
+    enterExtraMode(currentMode);
+  }
+
+  function bindExtraEvents() {
+    $("btn-amplop-new").addEventListener("click", dealEnvelopes);
+    $("amplop-grid").addEventListener("click", e => {
+      const el = e.target.closest("[data-envelope]");
+      if (el) openEnvelope(Number(el.getAttribute("data-envelope")));
+    });
+    $("saved-header-btn").addEventListener("click", openSavedDrawer);
+    $("saved-close").addEventListener("click", () => $("saved-drawer").close());
+    $("saved-drawer").addEventListener("click", e => {
+      if (e.target === $("saved-drawer")) $("saved-drawer").close();
+    });
+    $("btn-g5").addEventListener("click", drawGacha5);
+    $("btn-wheel").addEventListener("click", spinWheel);
+    $("btn-wheel-reset").addEventListener("click", refreshWheel);
+    $("wheel-result").addEventListener("click", e => {
+      if (e.target.closest("[data-wheel-again]")) spinWheel();
+      if (e.target.closest("[data-wheel-refresh]")) refreshWheel();
+    });
+    $("btn-swipe-skip").addEventListener("click", () => decideSwipe(false));
+    $("btn-swipe-save").addEventListener("click", () => decideSwipe(true));
+    $("btn-swipe-reset").addEventListener("click", () => {
+      swipeSaved = 0;
+      swipeSkipped = 0;
+      updateSwipeCounters();
+    });
+    $("peti-grid").addEventListener("click", e => {
+      const tile = e.target.closest("[data-chest]");
+      if (tile) openChest(Number(tile.getAttribute("data-chest")), true);
+    });
+    $("btn-peti-new").addEventListener("click", dealChests);
+    $("btn-peti-all").addEventListener("click", openAllChests);
+    const tabs = Array.from(document.querySelectorAll(".mode-tab"));
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("keydown", e => {
+        let next = -1;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") next = (i + 4) % tabs.length;
+        if (next >= 0) {
+          e.preventDefault();
+          tabs[next].focus();
+          switchMode(tabs[next].getAttribute("data-mode"));
+        }
+      });
+    });
+  }
+
+  function openSavedDrawer() {
+    if (!READY) return;
+    renderSimpananLists();
+    renderDailyPick();
+    const d = $("saved-drawer");
+    if (!d.open) d.showModal();
+  }
+
+  function updateSavedHeader() {
+    $("saved-header-btn").textContent = "♥ Simpanan (" + fmt(wishlist.length) + ")";
+  }
+
   // ---- Mode Switcher ----
   function switchMode(mode) {
     currentMode = mode;
@@ -856,10 +1498,11 @@
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["gacha", "turnamen", "misteri", "simpanan"].forEach((m) => {
+    ["gacha", "gacha5", "roda", "turnamen", "misteri", "geser", "peti", "amplop"].forEach((m) => {
       const panel = $("panel-" + m);
       if (panel) panel.hidden = m !== mode;
     });
+    enterExtraMode(mode);
     if (mode === "misteri" && READY && mysteryCards.length === 0) {
       dealMysteryCards();
     }
@@ -878,6 +1521,8 @@
         t.remove();
       }
     }, true);
+
+    bindExtraEvents();
 
     // Tabs
     document.querySelectorAll(".mode-tab").forEach((tab) => {
@@ -1072,10 +1717,10 @@
       READY = true;
 
       $("load-banner").hidden = true;
-      $("head-stat").textContent = fmt(ALL.length) + " novel";
 
       populateFilterControls();
       applyFilters();
+      $("saved-header-btn").disabled = false;
       syncWishButtons();
       renderDailyPick();
       renderSimpananLists();
