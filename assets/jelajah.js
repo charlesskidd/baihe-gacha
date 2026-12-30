@@ -41,8 +41,8 @@
     { cat: "suasana", id: "ringkas", name: "Bacaan Ringkas (< 100 Hal.)", desc: "Cerita pendek yang mudah dinikmati di sela kesibukan.", test: b => b[5] > 0 && b[5] < 100 },
     { cat: "suasana", id: "komedi", name: "Komedi & Humor", desc: "Cerita kocak dan penuh humor yang mengundang tawa.", re: new RegExp("komedi|kocak|humor|^lucu$|situasi lucu", "i") },
     { cat: "suasana", id: "angst", name: "Menguras Air Mata (Angst)", desc: "Kisah emosional penuh kehilangan, kesedihan, dan penyesalan.", re: new RegExp("menyedihkan|cinta penuh derita|kisah penuh derita|tragedi|tragis|angst|menyayat|sedih|menyakitkan", "i") },
-    { cat: "suasana", id: "maraton", name: "Karya Tamat Siap Maraton", desc: "Novel tamat dengan setidaknya 200 halaman untuk dibaca tanpa menunggu.", test: b => b[6] === 0 && b[5] >= 200 },
-    { cat: "suasana", id: "ekstra", name: "Ekstra Tebal (≥ 500 Hal.)", desc: "Kisah sangat panjang untuk menemani maraton membaca.", test: b => b[5] >= 500 },
+    { cat: "suasana", id: "maraton", name: "Karya Tamat Siap Dibaca Panjang", desc: "Novel tamat dengan setidaknya 200 halaman untuk dibaca tanpa menunggu.", test: b => b[6] === 0 && b[5] >= 200 },
+    { cat: "suasana", id: "ekstra", name: "Ekstra Tebal (≥ 500 Hal.)", desc: "Kisah sangat panjang untuk menemani membaca yang panjang.", test: b => b[5] >= 500 },
   ];
 
   function shuffle(arr) {
@@ -375,7 +375,7 @@
 
   function resetSearch() {
     search.src = "all"; search.genre = ""; search.tags.clear(); search.tagMode = "and";
-    ["j-search", "j-genre", "j-status", "j-thickness", "j-min", "j-max", "j-tag-search"].forEach(id => $(id).value = "");
+    ["j-search", "j-genre-filter", "j-status", "j-thickness", "j-min", "j-max", "j-tag-search"].forEach(id => $(id).value = "");
     $("j-sort").value = "random";
     setActive("j-search-src", "data-jsearch-src", "all");
     setActive("j-tag-mode", "data-jtagmode", "and");
@@ -488,11 +488,12 @@
   }
 
   function setMode(next, writeURL = true) {
-    if (!["cari", "cuplikan", "kurasi"].includes(next)) next = "cari";
+    if (!["cari", "cuplikan", "kurasi", "racik", "bandingkan", "antitag", "sinopsis", "permata", "genre"].includes(next)) next = "cari";
     mode = next;
-    ["cari", "cuplikan", "kurasi"].forEach(m => {
-      $("j-" + m).hidden = m !== mode;
+    ["cari", "cuplikan", "kurasi", "racik", "bandingkan", "antitag", "sinopsis", "permata", "genre"].forEach(m => {
+      if ($("j-" + m)) $("j-" + m).hidden = m !== mode;
     });
+    document.dispatchEvent(new CustomEvent("jx-mode", { detail: mode }));
     document.querySelectorAll("[data-jmode]").forEach(btn => {
       const active = btn.dataset.jmode === mode;
       btn.classList.toggle("is-active", active);
@@ -543,8 +544,8 @@
       setActive("j-search-src", "data-jsearch-src", search.src);
       applySearch();
     });
-    ["j-genre", "j-status", "j-sort"].forEach(id => $(id).addEventListener("change", () => {
-      search.genre = $("j-genre").value;
+    ["j-genre-filter", "j-status", "j-sort"].forEach(id => $(id).addEventListener("change", () => {
+      search.genre = $("j-genre-filter").value;
       applySearch();
     }));
     $("j-thickness").addEventListener("change", e => {
@@ -679,7 +680,7 @@
       const genres = META.genres.map((g, i) => ({ g, i })).sort((a, b) => a.g[0].localeCompare(b.g[0], "id"));
       const opts = '<option value="">Semua Genre</option>' + genres.map(({g, i}) =>
         '<option value="' + i + '">' + esc(g[0]) + " (" + fmt(g[1]) + ")</option>").join("");
-      $("j-genre").innerHTML = opts;
+      $("j-genre-filter").innerHTML = opts;
       $("j-feed-genre").innerHTML = opts;
       $("j-status").innerHTML = '<option value="">Semua Status</option>' + META.statuses.map((s, i) =>
         '<option value="' + i + '">' + esc(s) + "</option>").join("");
@@ -697,5 +698,6 @@
       $("j-loading").textContent = "Katalog gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
     }
   }
+  window.JX = { listCard, feedCard, appendFeed, clearFeed, findLinkedBooks, shuffle };
   init();
 })();
