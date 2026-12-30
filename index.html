@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#ffffff">
   <title>Baihe Gacha · Pustaka Acak 52shuku &amp; JJWXC</title>
   <meta name="description" content="Mini-game acak novel gabungan 52shuku dan JJWXC: Kocok &amp; Gacha, Kencan Buta, dan Bacaan Hari Ini.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=5">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=6">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=6">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -41,6 +41,14 @@
         <button type="button" class="saved-header-btn" id="saved-header-btn" aria-haspopup="dialog" aria-controls="saved-drawer" disabled>♥ Simpanan (0)</button>
       </div>
     </div>
+    <nav class="site-nav" aria-label="Halaman utama">
+      <div class="wrap site-nav-row">
+        <a class="site-nav-link is-active" href="./" aria-current="page">Game</a>
+        <a class="site-nav-link" href="kembaran.html">Kembaran</a>
+        <a class="site-nav-link" href="penulis.html">Penulis</a>
+        <a class="site-nav-link" href="statistik.html">Statistik</a>
+      </div>
+    </nav>
   </header>
 
   <main id="main" class="wrap">
@@ -344,6 +352,11 @@
           </div>
         </div>
         <div id="wish-list" class="saved-list"></div>
+        <div class="wish-backup-bar">
+          <button type="button" class="btn-outline btn-xs" id="btn-wish-export">Salin Backup</button>
+          <button type="button" class="btn-outline btn-xs" id="btn-wish-import">Impor Backup</button>
+          <span class="wish-backup-msg" id="wish-backup-msg" hidden></span>
+        </div>
       </div>
 
       <div class="card stage-card">
@@ -404,6 +417,6 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/app.js?v=5" defer></script>
+  <script src="assets/app.js?v=6" defer></script>
 </body>
 </html>

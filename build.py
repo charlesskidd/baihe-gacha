@@ -39,6 +39,27 @@ MONTHS_ID = [
 def clean_whitespace(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").strip())
 
+UNKNOWN_AUTHORS = {"", "tidak tercatat", "penulis tidak tercatat", "anonim", "unknown", "-", "—"}
+
+
+def normalize_author(raw: str) -> tuple[str, str]:
+    """Normalize author across 52shuku ('Jué Gē (绝歌)') and JJWXC ('绝歌').
+    Returns (merge_key, zh_name). Empty merge_key means unknown author.
+    """
+    s = clean_whitespace(raw or "")
+    if not s or s.lower() in UNKNOWN_AUTHORS:
+        return ("", "")
+    # Extract CJK inside parentheses, e.g. "Xiǎo Yín Hóu (小银喉)"
+    m = re.search(r"[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]", s)
+    if m:
+        zh = re.sub(r"\s+", "", m.group(1)).strip()
+        return ("zh:" + zh.lower(), zh)
+    if re.search(r"[\u3400-\u9fff]", s):
+        zh = re.sub(r"\s+", "", s)
+        return ("zh:" + zh.lower(), zh)
+    return ("lat:" + s.lower(), "")
+
+
 
 def clean_synopsis(text: str) -> str:
     s = (text or "").strip()
@@ -338,8 +359,154 @@ def build_data() -> dict:
         (ROOT / fname).write_text(payload, encoding="utf-8")
         total_syn_bytes += len(payload.encode("utf-8"))
 
+
+    # Build unified cross-site authors index (data/authors.json)
+    author_groups: dict[str, dict] = {}
+    for r in all_recs:
+        key, zh = normalize_author(r["a"])
+        if not key:
+            continue
+        g = author_groups.get(key)
+        if g is None:
+            g = {
+                "zh": zh,
+                "names52": Counter(),
+                "namesjj": Counter(),
+                "n52": 0,
+                "njj": 0,
+                "pages": [],
+                "tags": Counter(),
+                "genres": Counter(),
+                "ids": [],
+            }
+            author_groups[key] = g
+        if zh and not g["zh"]:
+            g["zh"] = zh
+        if r["src"] == 0:
+            g["n52"] += 1
+            g["names52"][r["a"]] += 1
+        else:
+            g["njj"] += 1
+            g["namesjj"][r["a"]] += 1
+        if r["p"] and r["p"] > 0:
+            g["pages"].append(r["p"])
+        for t in r["tg"]:
+            g["tags"][tag_to_idx[t]] += 1
+        g["genres"][genre_to_idx[r["g"]]] += 1
+        g["ids"].append(r["id"])
+
+    authors_rows = []
+    authors_both = 0
+    for key, g in author_groups.items():
+        if g["names52"]:
+            display = g["names52"].most_common(1)[0][0]
+        else:
+            display = g["namesjj"].most_common(1)[0][0]
+        total = g["n52"] + g["njj"]
+        if g["n52"] > 0 and g["njj"] > 0:
+            authors_both += 1
+        min_p = min(g["pages"]) if g["pages"] else 0
+        max_p = max(g["pages"]) if g["pages"] else 0
+        top_tags = [ti for ti, _ in g["tags"].most_common(4)]
+        top_genre = g["genres"].most_common(1)[0][0] if g["genres"] else 0
+        authors_rows.append([
+            display,
+            g["zh"],
+            g["n52"],
+            g["njj"],
+            min_p,
+            max_p,
+            top_tags,
+            top_genre,
+            g["ids"],
+        ])
+
+    authors_rows.sort(key=lambda row: (-(row[2] + row[3]), -(1 if row[2] and row[3] else 0), row[0].lower()))
+    authors_payload = json.dumps(authors_rows, ensure_ascii=False, separators=(",", ":"))
+    (DATA_DIR / "authors.json").write_text(authors_payload, encoding="utf-8")
+    authors_bytes = len(authors_payload.encode("utf-8"))
+
     now = datetime.now(WIB)
     updated_str = f"{now.day} {MONTHS_ID[now.month]} {now.year}, {now.strftime('%H:%M')} WIB"
+
+
+    # Build precomputed statistics (data/stats.json) for all / 52shuku / JJWXC
+    def compute_stats_bucket(recs: list[dict], bucket_key: str) -> dict:
+        total = len(recs)
+        pages_list = sorted(r["p"] for r in recs if r["p"] and r["p"] > 0)
+        avg_p = round(sum(pages_list) / len(pages_list)) if pages_list else 0
+        med_p = pages_list[len(pages_list) // 2] if pages_list else 0
+        longest_r = max(recs, key=lambda r: r["p"] or 0) if recs else None
+        longest = (
+            [longest_r["id"], longest_r["t"], longest_r["a"], longest_r["p"], longest_r["src"], longest_r["u"]]
+            if longest_r else None
+        )
+
+        st_counts = Counter(r["s"] for r in recs)
+        statuses_out = [[s, st_counts.get(s, 0)] for s in ("Tamat", "Berlanjut", "Ditunda") if st_counts.get(s, 0) > 0]
+
+        b_lt100 = b_100 = b_200 = b_300 = b_500 = 0
+        for p in pages_list:
+            if p < 100:
+                b_lt100 += 1
+            elif p < 200:
+                b_100 += 1
+            elif p < 300:
+                b_200 += 1
+            elif p < 500:
+                b_300 += 1
+            else:
+                b_500 += 1
+        page_buckets = [
+            ["< 100 hal", b_lt100],
+            ["100–199 hal", b_100],
+            ["200–299 hal", b_200],
+            ["300–499 hal", b_300],
+            ["≥ 500 hal", b_500],
+        ]
+
+        g_counts = Counter(r["g"] for r in recs)
+        t_counts = Counter(t for r in recs for t in r["tg"])
+
+        if bucket_key == "all":
+            u_authors = len(authors_rows)
+            top_auth = [[row[0], row[2] + row[3], row[2], row[3]] for row in authors_rows[:10]]
+        elif bucket_key == "52":
+            a52 = [row for row in authors_rows if row[2] > 0]
+            a52.sort(key=lambda row: (-row[2], row[0].lower()))
+            u_authors = len(a52)
+            top_auth = [[row[0], row[2], row[2], row[3]] for row in a52[:10]]
+        else:
+            ajj = [row for row in authors_rows if row[3] > 0]
+            ajj.sort(key=lambda row: (-row[3], row[0].lower()))
+            u_authors = len(ajj)
+            top_auth = [[row[0], row[3], row[2], row[3]] for row in ajj[:10]]
+
+        return {
+            "total": total,
+            "n52": sum(1 for r in recs if r["src"] == 0),
+            "njj": sum(1 for r in recs if r["src"] == 1),
+            "authors": u_authors,
+            "authorsBoth": authors_both if bucket_key == "all" else 0,
+            "avgPages": avg_p,
+            "medianPages": med_p,
+            "maxPages": longest_r["p"] if longest_r else 0,
+            "longest": longest,
+            "statuses": statuses_out,
+            "pageBuckets": page_buckets,
+            "topGenres": [[g, c] for g, c in g_counts.most_common(15)],
+            "topTags": [[t, c] for t, c in t_counts.most_common(25)],
+            "topAuthors": top_auth,
+        }
+
+    stats_obj = {
+        "updated": updated_str,
+        "all": compute_stats_bucket(all_recs, "all"),
+        "52": compute_stats_bucket(recs_52, "52"),
+        "jj": compute_stats_bucket(recs_jj, "jj"),
+    }
+    stats_payload = json.dumps(stats_obj, ensure_ascii=False, separators=(",", ":"))
+    (DATA_DIR / "stats.json").write_text(stats_payload, encoding="utf-8")
 
     version_hash = hashlib.sha256(
         f"{len(recs_52)}:{len(recs_jj)}:{total_cat_bytes}:{total_syn_bytes}".encode()
@@ -349,6 +516,8 @@ def build_data() -> dict:
         "n": len(all_recs),
         "n52": len(recs_52),
         "njj": len(recs_jj),
+        "authors": len(authors_rows),
+        "authorsBoth": authors_both,
         "genres": [[g, genre_counts[g]] for g in genres],
         "tags": [[t, tag_counts[t]] for t in tags],
         "statuses": ["Tamat", "Berlanjut", "Ditunda"],
@@ -369,6 +538,9 @@ def build_data() -> dict:
         "cat_bytes": total_cat_bytes,
         "syn_bytes": total_syn_bytes,
         "meta_bytes": len(meta_payload.encode("utf-8")),
+        "authors": len(authors_rows),
+        "authors_both": authors_both,
+        "authors_bytes": authors_bytes,
         "updated": updated_str,
         "v": version_hash,
     }
@@ -384,7 +556,7 @@ def main() -> None:
         f"genres={stats['genres']}, tags={stats['tags']} | "
         f"cat={stats['cat_bytes']/1e6:.2f} MB ({CAT_SHARDS} shards), "
         f"syn={stats['syn_bytes']/1e6:.2f} MB ({SYN_SHARDS} shards), "
-        f"meta={stats['meta_bytes']/1e3:.1f} KB | v={stats['v']}"
+        f"meta={stats['meta_bytes']/1e3:.1f} KB, authors={stats['authors']:,} (both={stats['authors_both']:,}, {stats['authors_bytes']/1e3:.0f} KB) | v={stats['v']}"
     )
 
 

@@ -401,7 +401,7 @@
       "</div>" +
       '<h3 class="result-title">' + esc(b[2]) + "</h3>" +
       (b[3] ? '<p class="result-orig">' + esc(b[3]) + "</p>" : "") +
-      '<p class="result-author">oleh ' + esc(b[4]) + "</p>" +
+      '<p class="result-author">oleh <a class="author-inline-link" href="penulis.html?q=' + encodeURIComponent(b[4]) + '">' + esc(b[4]) + "</a></p>" +
       (tags.length ? '<div class="tag-row">' + tags.map((t) => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>" : "") +
       "</div></div>" +
       (b[11] ? '<p class="result-teaser">' + esc(b[11]) + "</p>" : "") +
@@ -705,6 +705,7 @@
       '<div class="result-actions">' +
       '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
       (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
+      '<a class="btn-outline" href="kembaran.html?id=' + encodeURIComponent(b[0]) + '">Cari Kembaran</a>' +
       '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
       "</div>";
 
@@ -1313,6 +1314,46 @@
     });
     $("saved-header-btn").addEventListener("click", openSavedDrawer);
     $("saved-close").addEventListener("click", () => $("saved-drawer").close());
+    // Backup Salin / Impor Mau Dibaca
+    const expBtn = $("btn-wish-export");
+    const impBtn = $("btn-wish-import");
+    const msgEl = $("wish-backup-msg");
+    const flashBackup = (txt) => {
+      if (!msgEl) return;
+      msgEl.textContent = txt;
+      msgEl.hidden = false;
+      clearTimeout(msgEl._t);
+      msgEl._t = setTimeout(() => { msgEl.hidden = true; }, 3500);
+    };
+    if (expBtn) {
+      expBtn.addEventListener("click", async () => {
+        if (!wishlist.length) { flashBackup("Daftar Mau Dibaca masih kosong."); return; }
+        const code = wishlist.join(",");
+        try {
+          await navigator.clipboard.writeText(code);
+          flashBackup("Kode simpanan (" + wishlist.length + " novel) disalin!");
+        } catch {
+          window.prompt("Salin kode simpanan ini:", code);
+        }
+      });
+    }
+    if (impBtn) {
+      impBtn.addEventListener("click", () => {
+        const raw = window.prompt("Tempel kode simpanan yang pernah kamu salin:");
+        if (!raw) return;
+        const ids = raw.split(/[\s,;]+/).map((s) => s.trim()).filter((id) => BY_ID.has(id));
+        if (!ids.length) { flashBackup("Tidak ada ID novel yang dikenali."); return; }
+        let added = 0;
+        for (const id of ids) {
+          if (!wishlist.includes(id)) { wishlist.unshift(id); added++; }
+        }
+        saveLSJson(LS_WISH, wishlist);
+        syncWishButtons();
+        renderSimpananLists();
+        flashBackup(added ? added + " novel berhasil ditambahkan!" : "Semua novel sudah ada di simpanan.");
+      });
+    }
+
     $("saved-drawer").addEventListener("click", e => {
       if (e.target === $("saved-drawer")) $("saved-drawer").close();
     });
