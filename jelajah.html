@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#ffffff">
   <title>Jelajah · Baihe Gacha</title>
   <meta name="description" content="Cari novel, baca sinopsis, dan telusuri koleksi bertema dari 52shuku dan JJWXC.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=8">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=8">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=8">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=9">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=9">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=8">
+  <link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body data-page="jelajah">
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -142,10 +142,20 @@
 </section>
 
 <section id="j-kurasi" role="tabpanel" aria-label="Kurasi" hidden>
+  <div id="j-kurasi-filter" class="j-kurasi-filter">
+  <div id="j-kurasi-cats" class="j-kurasi-cats" role="group" aria-label="Kategori kurasi">
+    <button type="button" class="j-cat is-active" data-jcat="all" aria-pressed="true">Semua</button>
+    <button type="button" class="j-cat" data-jcat="romansa" aria-pressed="false">Romansa</button>
+    <button type="button" class="j-cat" data-jcat="dunia" aria-pressed="false">Dunia &amp; Latar</button>
+    <button type="button" class="j-cat" data-jcat="fantasi" aria-pressed="false">Fantasi &amp; Aksi</button>
+    <button type="button" class="j-cat" data-jcat="suasana" aria-pressed="false">Suasana &amp; Panjang</button>
+  </div>
+  <p class="results-head-note" id="j-kurasi-count" aria-live="polite"></p>
+  </div>
   <div class="j-shelves" id="j-shelves"></div>
   <div id="j-shelf-detail" hidden>
     <div class="card hub-controls">
-      <div><button type="button" class="btn-ghost j-back" id="j-shelf-back">← Semua Kurasi</button></div>
+      <div><button type="button" class="btn-ghost j-back" id="j-shelf-back">← Kembali ke Kurasi</button></div>
       <div><h2 class="j-shelf-title" id="j-shelf-title"></h2><p class="results-head-note" id="j-shelf-desc" style="margin:4px 0 0"></p></div>
       <div class="hub-row-between">
         <div class="mode-mini" id="j-shelf-src" role="group" aria-label="Filter sumber">
@@ -253,7 +263,7 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/shared.js?v=8" defer></script>
-  <script src="assets/jelajah.js?v=8" defer></script>
+  <script src="assets/shared.js?v=9" defer></script>
+  <script src="assets/jelajah.js?v=9" defer></script>
 </body>
 </html>

@@ -7,18 +7,42 @@
   let mode = "cari";
 
   const TROPES = [
-    { id: "musuh", name: "Musuh Jadi Cinta", desc: "Dari perseteruan dan ketegangan menuju kedekatan.", re: /musuh jadi|musuh yang jadi|musuh menjadi|cinta (dan|&) benci|musuh bebuyutan|^rival$|^saingan$/i },
-    { id: "transmigrasi", name: "Transmigrasi & Dunia Baru", desc: "Perjalanan ke dunia, zaman, atau cerita yang berbeda.", re: /transmigrasi|masuk (ke )?novel|lintas waktu|melintasi ruang|dunia lain|quick wear|jelajah dunia/i },
-    { id: "terlahir", name: "Kelahiran Kembali", desc: "Kesempatan kedua untuk mengubah takdir dan masa lalu.", re: /terlahir kembali|reinkarnasi|kelahiran kembali|kehidupan lalu|kehidupan lampau/i },
-    { id: "menyelamatkan", name: "Saling Menyelamatkan", desc: "Kisah penebusan, pemulihan, dan saling menyembuhkan.", re: /saling menyelamatkan|menyembuhkan|penyembuhan|penebusan/i },
-    { id: "manis", name: "Santai & Manis", desc: "Cerita ringan, hangat, dan penuh momen menyenangkan.", re: /^ringan$|manis|santai|komedi|kocak|kehidupan sehari/i },
-    { id: "hiburan", name: "Dunia Hiburan", desc: "Kehidupan di balik layar, panggung, dan sorotan kamera.", re: /dunia hiburan|entertainment|aktris|selebritas|idola|industri film/i },
-    { id: "xianxia", name: "Xianxia & Kultivasi", desc: "Petualangan kultivasi, ilmu abadi, dan dunia fantasi timur.", re: /xianxia|kultivasi|kultivator/i },
-    { id: "kiamat", name: "Kiamat & Bertahan Hidup", desc: "Perjuangan bertahan ketika dunia berubah drastis.", re: /kiamat|apokal|zombie|bertahan hidup/i },
-    { id: "misteri", name: "Misteri & Investigasi", desc: "Teka-teki, rahasia tersembunyi, dan penyelidikan menegangkan.", re: /misteri|detektif|investigasi|kriminal/i },
-    { id: "sejarah", name: "Sejarah & Istana", desc: "Intrik kerajaan, kehidupan istana, dan kisah masa lampau.", re: /istana|sejarah|^kuno|kerajaan|bangsawan/i },
-    { id: "tebal", name: "Super Tebal (≥ 300 Hal.)", desc: "Cerita panjang untuk menemani banyak waktu membaca.", test: b => b[5] >= 300 },
-    { id: "ringkas", name: "Bacaan Ringkas (< 100 Hal.)", desc: "Cerita pendek yang mudah dinikmati di sela kesibukan.", test: b => b[5] > 0 && b[5] < 100 }
+    { cat: "romansa", id: "musuh", name: "Musuh Jadi Cinta", desc: "Dari perseteruan dan ketegangan menuju kedekatan.", re: /musuh jadi|musuh yang jadi|musuh menjadi|cinta (dan|&) benci|musuh bebuyutan|^rival$|^saingan$/i },
+    { cat: "romansa", id: "menyelamatkan", name: "Saling Menyelamatkan", desc: "Kisah penebusan, pemulihan, dan saling menyembuhkan.", re: /saling menyelamatkan|menyembuhkan|penyembuhan|penebusan/i },
+    { cat: "romansa", id: "teman", name: "Teman Masa Kecil", desc: "Pertemanan yang tumbuh sejak kecil lalu berubah menjadi cinta.", re: new RegExp("teman masa kecil|sahabat masa kecil|cinta masa kecil|teman seumur", "i") },
+    { cat: "romansa", id: "usia", name: "Beda Usia / Kakak-Adik", desc: "Hubungan kakak-adik, senior-junior, dan pasangan dengan perbedaan usia.", re: new RegExp("beda usia|perbedaan usia|selisih usia|kakak perempuan|pasangan lebih muda|guru.*murid", "i") },
+    { cat: "romansa", id: "rahasia", name: "Cinta Rahasia & Terpendam", desc: "Perasaan yang disimpan diam-diam dan cinta yang belum terucapkan.", re: new RegExp("cinta diam|terpendam|rahasia cinta|cinta rahasia|bertepuk sebelah|jatuh cinta sepihak|naksir|menaksir|cinta rahasia|suka diam", "i") },
+    { cat: "romansa", id: "clbk", name: "CLBK (Cinta Lama Bersemi Kembali)", desc: "Pertemuan kembali setelah berpisah dan kesempatan kedua bagi cinta lama.", re: new RegExp("balikan|mantan|menyesal.*kembali|cinta lama|bertemu kembali|reunian|menyesal lalu mengejar kembali", "i") },
+    { cat: "romansa", id: "kontrak", name: "Nikah Kontrak / Palsu", desc: "Pernikahan dan hubungan pura-pura yang berkembang menjadi perasaan sungguhan.", re: new RegExp("pernikahan kontrak|nikah kontrak|kontrak cinta|nikah dulu|pernikahan dulu|pasangan pura|pura-pura pacar|pernikahan politik|pacar palsu|pernikahan bisnis", "i") },
+    { cat: "romansa", id: "kantor", name: "Kantor & Rekan Kerja", desc: "Romansa dan dinamika di tengah pekerjaan serta dunia perkantoran.", re: new RegExp("kantor|dunia kerja|rekan kerja|tempat kerja|\\bceo\\b|atasan|bawahan|pekerjaan", "i") },
+    { cat: "romansa", id: "kampus", name: "Kampus & Sekolah", desc: "Kenangan masa muda, persahabatan, dan cinta di sekolah maupun kampus.", re: new RegExp("kampus|sekolah|universitas|mahasisw", "i") },
+    { cat: "romansa", id: "tangguh", name: "Sama-Sama Tangguh (Kuat vs Kuat)", desc: "Dua tokoh sama-sama kuat yang berdiri sejajar dan saling mengimbangi.", re: new RegExp("sama-sama tangguh|sama-sama kuat|saling dominan|sama kuat|dua tokoh kuat", "i") },
+    { cat: "dunia", id: "hiburan", name: "Dunia Hiburan", desc: "Kehidupan di balik layar, panggung, dan sorotan kamera.", re: /dunia hiburan|entertainment|aktris|selebritas|idola|industri film/i },
+    { cat: "dunia", id: "sejarah", name: "Sejarah & Istana", desc: "Intrik kerajaan, kehidupan istana, dan kisah masa lampau.", re: /istana|sejarah|^kuno|kerajaan|bangsawan/i },
+    { cat: "dunia", id: "republik", name: "Era Republik (Minguo)", desc: "Kisah cinta dan pergolakan pada masa awal republik.", re: new RegExp("republik|minguo|tahun 1920|tahun 1930", "i") },
+    { cat: "dunia", id: "desa", name: "Kehidupan Desa & Bertani", desc: "Bercocok tanam, menetap di desa, dan membangun kehidupan sederhana.", re: new RegExp("bertani|bercocok tanam|pedesaan|\\bdesa\\b|pertanian", "i") },
+    { cat: "dunia", id: "abo", name: "ABO / Omegaverse", desc: "Hubungan dalam dunia dengan tatanan Alpha, Beta, dan Omega.", re: new RegExp("^(?!.*bukan abo).*(?:\\babo\\b|omegaverse|\\bomega\\b|\\balpha\\b)", "i") },
+    { cat: "dunia", id: "olahraga", name: "Olahraga & Kompetisi", desc: "Semangat bertanding, kerja sama tim, dan perjuangan mencapai kemenangan.", re: new RegExp("olahraga|\\bsport|atlet|kompetisi|esports|e-sports|bola basket|sepak bola|renang|bulu tangkis|voli|pertandingan", "i") },
+    { cat: "dunia", id: "kuliner", name: "Kuliner & Memasak", desc: "Hidangan lezat, kegiatan memasak, dan kehangatan seputar makanan.", re: new RegExp("kuliner|memasak|makanan|kokku|\\bkoki\\b|restoran|juru masak|kue", "i") },
+    { cat: "dunia", id: "hukum", name: "Hukum / Polisi / Militer", desc: "Kisah penegak hukum, pengacara, penyelidik, dan prajurit.", re: new RegExp("hukum|polisi|militer|pengacara|tentara|jenderal|penyidik|perang|intelijen|spionase", "i") },
+    { cat: "dunia", id: "keluarga", name: "Keluarga & Pengasuhan", desc: "Membangun ikatan keluarga dan merawat anak bersama orang tersayang.", re: new RegExp("memiliki anak|punya anak|mengasuh|pengasuhan|membesarkan|memelihara anak|keluarga hangat|kehidupan keluarga|anak angkat|ibu tunggal|merawat anak|keluarga & anak", "i") },
+    { cat: "fantasi", id: "transmigrasi", name: "Transmigrasi & Dunia Baru", desc: "Perjalanan ke dunia, zaman, atau cerita yang berbeda.", re: /transmigrasi|masuk (ke )?novel|lintas waktu|melintasi ruang|dunia lain|quick wear|jelajah dunia/i },
+    { cat: "fantasi", id: "terlahir", name: "Kelahiran Kembali", desc: "Kesempatan kedua untuk mengubah takdir dan masa lalu.", re: /terlahir kembali|reinkarnasi|kelahiran kembali|kehidupan lalu|kehidupan lampau/i },
+    { cat: "fantasi", id: "xianxia", name: "Xianxia & Kultivasi", desc: "Petualangan kultivasi, ilmu abadi, dan dunia fantasi timur.", re: /xianxia|kultivasi|kultivator/i },
+    { cat: "fantasi", id: "kiamat", name: "Kiamat & Bertahan Hidup", desc: "Perjuangan bertahan ketika dunia berubah drastis.", re: /kiamat|apokal|zombie|bertahan hidup/i },
+    { cat: "fantasi", id: "misteri", name: "Misteri & Investigasi", desc: "Teka-teki, rahasia tersembunyi, dan penyelidikan menegangkan.", re: /misteri|detektif|investigasi|kriminal/i },
+    { cat: "fantasi", id: "sistem", name: "Sistem & Misi (Lintas Dunia)", desc: "Menjalankan misi dan menjelajahi berbagai dunia dengan bantuan sistem.", re: new RegExp("\\bsistem\\b|\\bmisi\\b|quick wear|transmigrasi cepat|cepat lewat|jelajah dunia", "i") },
+    { cat: "fantasi", id: "infinite", name: "Aliran Tak Terbatas (Bertahan Hidup)", desc: "Melewati dunia berbahaya, permainan, dan ujian tanpa batas.", re: new RegExp("aliran tak terbatas|dunia tanpa batas|infinite|dunia tak terbatas|ruang tak terbatas|permainan bertahan hidup|permainan kabur|dunia game|permainan horor|permainan kebangkitan|· permainan$", "i") },
+    { cat: "fantasi", id: "wuxia", name: "Wuxia & Dunia Persilatan", desc: "Perguruan silat, pendekar, dan pergulatan di dunia persilatan.", re: new RegExp("wuxia|persilatan|jianghu|pendekar|silat", "i") },
+    { cat: "fantasi", id: "scifi", name: "Fiksi Ilmiah & Antariksa", desc: "Masa depan, teknologi canggih, dan petualangan di luar angkasa.", re: new RegExp("sci-fi|fiksi ilmiah|antarbintang|antar bintang|antariksa|luar angkasa|masa depan fiktif|masa depan alternatif|dunia masa depan|mecha|kecerdasan buatan|robot|interstellar", "i") },
+    { cat: "fantasi", id: "gaib", name: "Siluman / Vampir / Gaib", desc: "Pertemuan dengan siluman, iblis, vampir, dan keberadaan supranatural.", re: new RegExp("siluman|vampir|iblis|supranatural|horor|hantu|gaib|makhluk halus|monster|monster", "i") },
+    { cat: "suasana", id: "manis", name: "Santai & Manis", desc: "Cerita ringan, hangat, dan penuh momen menyenangkan.", re: /^ringan$|manis|santai|komedi|kocak|kehidupan sehari/i },
+    { cat: "suasana", id: "tebal", name: "Super Tebal (≥ 300 Hal.)", desc: "Cerita panjang untuk menemani banyak waktu membaca.", test: b => b[5] >= 300 },
+    { cat: "suasana", id: "ringkas", name: "Bacaan Ringkas (< 100 Hal.)", desc: "Cerita pendek yang mudah dinikmati di sela kesibukan.", test: b => b[5] > 0 && b[5] < 100 },
+    { cat: "suasana", id: "komedi", name: "Komedi & Humor", desc: "Cerita kocak dan penuh humor yang mengundang tawa.", re: new RegExp("komedi|kocak|humor|^lucu$|situasi lucu", "i") },
+    { cat: "suasana", id: "angst", name: "Menguras Air Mata (Angst)", desc: "Kisah emosional penuh kehilangan, kesedihan, dan penyesalan.", re: new RegExp("menyedihkan|cinta penuh derita|kisah penuh derita|tragedi|tragis|angst|menyayat|sedih|menyakitkan", "i") },
+    { cat: "suasana", id: "maraton", name: "Karya Tamat Siap Maraton", desc: "Novel tamat dengan setidaknya 200 halaman untuk dibaca tanpa menunggu.", test: b => b[6] === 0 && b[5] >= 200 },
+    { cat: "suasana", id: "ekstra", name: "Ekstra Tebal (≥ 500 Hal.)", desc: "Kisah sangat panjang untuk menemani maraton membaca.", test: b => b[5] >= 500 },
   ];
 
   function shuffle(arr) {
@@ -388,7 +412,7 @@
     $("j-shelves").innerHTML = TROPES.filter(t => t.books.length).map(t => {
       const n52 = t.books.filter(b => b[1] === 0).length;
       const preview = t.books.slice(0, 3);
-      return '<button type="button" class="j-shelf" data-shelf="' + t.id + '">' +
+      return '<button type="button" class="j-shelf" data-shelf="' + t.id + '" data-shelf-cat="' + t.cat + '">' +
         '<span class="j-shelf-top"><strong>' + esc(t.name) + '</strong><span class="j-shelf-arrow" aria-hidden="true">→</span></span>' +
         '<span class="j-shelf-desc">' + esc(t.desc) + "</span>" +
         '<span class="j-shelf-preview">' + preview.map(b => "<span>" + esc(b[2]) + "</span>").join("") + "</span>" +
@@ -401,8 +425,9 @@
   function openShelf(id, writeURL = true) {
     const t = TROPES.find(x => x.id === id);
     if (!t) return;
-    kurasi.id = id; kurasi.src = "all"; kurasi.view = "daftar"; kurasi.page = 1;
+    kurasi.id = id; kurasi.src = "all"; kurasi.view = "daftar"; kurasi.page = 1; kurasi.shown = 0; clearFeed("j-shelf-feed");
     $("j-shelves").hidden = true;
+    $("j-kurasi-filter").hidden = true;
     $("j-shelf-detail").hidden = false;
     $("j-shelf-title").textContent = t.name;
     $("j-shelf-desc").textContent = t.desc;
@@ -415,6 +440,7 @@
     clearFeed("j-shelf-feed");
     $("j-shelf-detail").hidden = true;
     $("j-shelves").hidden = false;
+    $("j-kurasi-filter").hidden = false;
     if (writeURL) updateURL(true);
   }
   function filterShelf() {
@@ -561,6 +587,21 @@
     $("j-feed-shuffle").addEventListener("click", buildFeed);
     $("j-feed-more").addEventListener("click", () => appendFeed(feed, "j-feed-list", "j-feed-more", "j-feed-status"));
 
+    function filterShelves(cat) {
+      let count = 0;
+      document.querySelectorAll("#j-shelves [data-shelf]").forEach(el => {
+        const show = cat === "all" || el.dataset.shelfCat === cat;
+        el.hidden = !show;
+        if (show) count++;
+      });
+      setActive("j-kurasi-cats", "data-jcat", cat);
+      $("j-kurasi-count").textContent = fmt(count) + " koleksi tematik";
+    }
+    filterShelves("all");
+    $("j-kurasi-cats").addEventListener("click", e => {
+      const btn = e.target.closest("[data-jcat]");
+      if (btn) filterShelves(btn.dataset.jcat);
+    });
     $("j-shelves").addEventListener("click", e => {
       const b = e.target.closest("[data-shelf]");
       if (b) openShelf(b.dataset.shelf);

@@ -1833,3 +1833,10 @@ body[data-page="jelajah"] #j-tag-search {
     text-overflow: clip; white-space: nowrap;
   }
 }
+
+.j-kurasi-filter { margin-bottom: 12px; }
+.j-kurasi-cats { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.j-cat { border: 1px solid var(--border-strong); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 13px; min-height: 36px; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.j-cat:hover { background: var(--accent-soft); border-color: var(--accent-border); }
+.j-cat.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+#j-kurasi-count { margin: 0; font-size: 12.5px; }
