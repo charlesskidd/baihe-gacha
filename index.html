@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0f766e">
   <title>Baihe Gacha · Pustaka Acak 52shuku &amp; JJWXC</title>
-  <meta name="description" content="Mini-game acak novel gabungan 52shuku dan JJWXC: Kocok &amp; Gacha, Turnamen Buku, Kencan Buta, dan Bacaan Hari Ini.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=3">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=3">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <meta name="description" content="Mini-game acak novel gabungan 52shuku dan JJWXC: Kocok &amp; Gacha, Kencan Buta, dan Bacaan Hari Ini.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=4">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=4">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -46,11 +46,15 @@
       <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" aria-controls="panel-gacha" id="tab-gacha" data-mode="gacha"><span class="tab-ico" aria-hidden="true">🎲</span><span class="tab-lbl">Kocok</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-gacha5" id="tab-gacha5" data-mode="gacha5"><span class="tab-ico" aria-hidden="true">🎴</span><span class="tab-lbl">Gacha 5×</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-roda" id="tab-roda" data-mode="roda"><span class="tab-ico" aria-hidden="true">🎡</span><span class="tab-lbl">Roda Putar</span></button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-turnamen" id="tab-turnamen" data-mode="turnamen"><span class="tab-ico" aria-hidden="true">🏆</span><span class="tab-lbl">Turnamen</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-mood" id="tab-mood" data-mode="mood"><span class="tab-ico" aria-hidden="true">💭</span><span class="tab-lbl">Kuis Mood</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-misteri" id="tab-misteri" data-mode="misteri"><span class="tab-ico" aria-hidden="true">🃏</span><span class="tab-lbl">Misteri</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-geser" id="tab-geser" data-mode="geser"><span class="tab-ico" aria-hidden="true">👉</span><span class="tab-lbl">Geser</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-peti" id="tab-peti" data-mode="peti"><span class="tab-ico" aria-hidden="true">🎁</span><span class="tab-lbl">Peti 3×3</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-amplop" id="tab-amplop" data-mode="amplop"><span class="tab-ico" aria-hidden="true">✉️</span><span class="tab-lbl">Amplop</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-dadu" id="tab-dadu" data-mode="dadu"><span class="tab-ico" aria-hidden="true">🎲</span><span class="tab-lbl">Dadu Ganda</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-kue" id="tab-kue" data-mode="kue"><span class="tab-ico" aria-hidden="true">🥠</span><span class="tab-lbl">Kue Nasib</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-capit" id="tab-capit" data-mode="capit"><span class="tab-ico" aria-hidden="true">🕹️</span><span class="tab-lbl">Mesin Capit</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-bola" id="tab-bola" data-mode="bola"><span class="tab-ico" aria-hidden="true">🔮</span><span class="tab-lbl">Bola Ramal</span></button>
     </nav>
 
     <!-- Shared Collapsible Filter Bar -->
@@ -151,28 +155,6 @@
       </div>
     </section>
 
-    <!-- MODE 2: TURNAMEN BUKU -->
-    <section class="game-panel" id="panel-turnamen" role="tabpanel" aria-labelledby="tab-turnamen" hidden>
-      <div class="card stage-card">
-        <div class="stage-head">
-          <h2>Turnamen Buku · Adu 2 Novel</h2>
-          <p class="muted">Pilih yang paling menarik di tiap babak sampai tersisa 1 juara bacaan.</p>
-        </div>
-
-        <div id="tourney-setup" class="tourney-setup">
-          <div class="bracket-choice" role="group" aria-label="Jumlah peserta turnamen">
-            <button type="button" class="pill is-active" data-bracket="8">8 Buku (7 Laga)</button>
-            <button type="button" class="pill" data-bracket="16">16 Buku (15 Laga)</button>
-          </div>
-          <button type="button" class="btn-primary btn-big" id="btn-start-tourney" disabled>
-            🏆 Mulai Turnamen
-          </button>
-        </div>
-
-        <div id="tourney-arena" hidden></div>
-      </div>
-    </section>
-
     <!-- MODE 3: KENCAN BUTA (KARTU MISTERI) -->
     <section class="game-panel" id="panel-misteri" role="tabpanel" aria-labelledby="tab-misteri" hidden>
       <div class="card stage-card">
@@ -257,6 +239,84 @@
       </div>
     </section>
 
+    <!-- MODE: KUIS MOOD -->
+    <section class="game-panel" id="panel-mood" role="tabpanel" aria-labelledby="tab-mood" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Kuis Mood</h2><p class="muted">Jawab tiga pertanyaan singkat, lalu lihat tiga rekomendasi yang paling cocok.</p></div>
+        <div id="mood-quiz"></div>
+        <div id="mood-result" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: DADU GANDA -->
+    <section class="game-panel" id="panel-dadu" role="tabpanel" aria-labelledby="tab-dadu" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Dadu Ganda</h2><p class="muted">Lempar dua dadu untuk membuka dua novel sekaligus.</p></div>
+        <div class="dice-stage" id="dice-stage" aria-hidden="true">
+          <div class="die" id="die-a"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="die" id="die-b"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <button type="button" class="btn-primary btn-big" id="btn-dadu" disabled>🎲 Lempar 2 Dadu</button>
+        <p id="dadu-note" class="muted small extra-note"></p>
+        <div id="dadu-result" class="dice-pair" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: KUE NASIB -->
+    <section class="game-panel" id="panel-kue" role="tabpanel" aria-labelledby="tab-kue" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Kue Nasib</h2><p class="muted">Pecahkan kue untuk menemukan secarik pesan dan novel di baliknya.</p></div>
+        <button type="button" class="cookie-btn" id="cookie-btn" aria-label="Pecahkan kue nasib">
+          <svg class="cookie-svg" viewBox="0 0 220 150" aria-hidden="true">
+            <g class="cookie-half cookie-left">
+              <path d="M108 28c-28-18-78-8-86 28-8 34 18 68 54 72 22 3 36-10 40-28 3-16-2-30-8-42z" fill="#e7c27a" stroke="#c4923e" stroke-width="3"/>
+              <path d="M42 62c10-16 28-22 46-16" fill="none" stroke="#f6e2b3" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <g class="cookie-half cookie-right">
+              <path d="M112 28c28-18 78-8 86 28 8 34-18 68-54 72-22 3-36-10-40-28-3-16 2-30 8-42z" fill="#efd08d" stroke="#c4923e" stroke-width="3"/>
+              <path d="M176 64c-8-14-24-22-42-18" fill="none" stroke="#f8e7bc" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <path class="cookie-crack" d="M110 30v78" stroke="#a8742c" stroke-width="2" stroke-dasharray="4 5"/>
+          </svg>
+        </button>
+        <div class="fortune-slip" id="fortune-slip" hidden></div>
+        <button type="button" class="btn-primary btn-big" id="btn-kue" disabled>🥠 Pecahkan Kue</button>
+        <div id="kue-result" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: MESIN CAPIT -->
+    <section class="game-panel" id="panel-capit" role="tabpanel" aria-labelledby="tab-capit" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Mesin Capit</h2><p class="muted">Turunkan capit untuk mengambil satu kapsul buku dari deretan di bawah.</p></div>
+        <div class="claw-machine" id="claw-machine" aria-hidden="true">
+          <div class="claw-rail"></div>
+          <div class="claw-arm" id="claw-arm">
+            <div class="claw-cable" id="claw-cable"></div>
+            <div class="claw-hand" id="claw-hand"><span></span><span></span></div>
+            <div class="claw-prize" id="claw-prize"></div>
+          </div>
+          <div class="claw-floor" id="claw-floor"></div>
+        </div>
+        <button type="button" class="btn-primary btn-big" id="btn-capit" disabled>🕹️ Turunkan Capit</button>
+        <div id="capit-result" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MODE: BOLA RAMAL -->
+    <section class="game-panel" id="panel-bola" role="tabpanel" aria-labelledby="tab-bola" hidden>
+      <div class="card stage-card">
+        <div class="stage-head"><h2>Bola Ramal</h2><p class="muted">Tanya bola ramal, lalu lihat novel yang ditakdirkan untukmu.</p></div>
+        <button type="button" class="orb-btn" id="orb-btn" aria-label="Tanya bola ramal">
+          <span class="orb" id="orb"><span class="orb-mist"></span><span class="orb-shine"></span></span>
+          <span class="orb-base"></span>
+        </button>
+        <p id="bola-fortune" class="bola-fortune" aria-live="polite"></p>
+        <button type="button" class="btn-primary btn-big" id="btn-bola" disabled>🔮 Tanya Bola Ramal</button>
+        <div id="bola-result" class="result-slot" aria-live="polite"></div>
+      </div>
+    </section>
+
   </main>
 
   <dialog id="saved-drawer" class="saved-drawer" aria-labelledby="saved-drawer-title">
@@ -335,6 +395,6 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/app.js?v=3" defer></script>
+  <script src="assets/app.js?v=4" defer></script>
 </body>
 </html>

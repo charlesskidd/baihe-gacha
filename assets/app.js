@@ -48,8 +48,6 @@
   let dailySrc = "all";
 
   // Tournament state
-  let bracketSize = 8;
-  let tourney = null;
 
   // Mystery state
   let mysteryCards = [];
@@ -287,8 +285,6 @@
     }
     const btnKocok = $("btn-kocok");
     if (btnKocok) btnKocok.disabled = !READY || POOL.length === 0;
-    const btnTourney = $("btn-start-tourney");
-    if (btnTourney) btnTourney.disabled = !READY || POOL.length < 2;
     const btnMystery = $("btn-deal-mystery");
     if (btnMystery) btnMystery.disabled = !READY || POOL.length === 0;
   }
@@ -542,132 +538,6 @@
       }, 940);
       setTimeout(closeAndFinish, 1380);
     }
-  }
-
-  // ---- MODE 2: TURNAMEN BUKU ----
-  function roundLabel(participants) {
-    if (participants <= 2) return "Final";
-    if (participants <= 4) return "Semifinal";
-    if (participants <= 8) return "Perempat Final";
-    return "Babak 16 Besar";
-  }
-
-  function startTournament() {
-    if (!READY || POOL.length < 2) return;
-    let size = bracketSize;
-    if (POOL.length < size) {
-      size = POOL.length >= 8 ? 8 : (POOL.length >= 4 ? 4 : 2);
-    }
-    const entrants = sampleUnique(POOL, size);
-    tourney = {
-      totalSize: size,
-      currentRound: entrants,
-      nextRound: [],
-      matchIdx: 0,
-      completedMatches: 0,
-      totalMatches: size - 1,
-      runnerUp: null,
-    };
-    $("tourney-setup").hidden = true;
-    $("tourney-arena").hidden = false;
-    renderTourneyMatch();
-  }
-
-  function renderTourneyMatch() {
-    const arena = $("tourney-arena");
-    if (!tourney) return;
-
-    const a = tourney.currentRound[tourney.matchIdx * 2];
-    const b = tourney.currentRound[tourney.matchIdx * 2 + 1];
-    const matchesInRound = tourney.currentRound.length / 2;
-    const pct = Math.round((tourney.completedMatches / tourney.totalMatches) * 100);
-
-    const cardMarkup = (book, slot) => {
-      const tags = tagNames(book).slice(0, 4);
-      return (
-        '<div class="duel-card">' +
-        '<div><div class="duel-top">' +
-        coverHTML(book) +
-        '<div class="result-info">' +
-        '<div class="result-badges">' +
-        '<span class="src-badge ' + srcClass(book) + '">' + esc(srcName(book)) + "</span>" +
-        (book[5] ? '<span class="meta-pill">' + fmt(book[5]) + " hal.</span>" : "") +
-        "</div>" +
-        '<h3 class="result-title" style="font-size:15px">' + esc(book[2]) + "</h3>" +
-        '<p class="result-author" style="margin-bottom:4px">' + esc(book[4]) + "</p>" +
-        "</div></div>" +
-        (tags.length ? '<div class="tag-row" style="margin-top:8px">' + tags.map((t) => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>" : "") +
-        (book[11] ? '<p class="result-teaser" style="font-size:12.5px">' + esc(book[11]) + "</p>" : "") +
-        "</div>" +
-        '<div class="duel-btns">' +
-        '<button type="button" class="btn-outline btn-sm" data-detail="' + esc(book[0]) + '">Sinopsis</button>' +
-        '<button type="button" class="btn-primary" data-pick-duel="' + slot + '">Pilih Ini</button>' +
-        "</div></div>"
-      );
-    };
-
-    arena.innerHTML =
-      '<div class="t-progress-head">' +
-      '<span class="t-round-pill">' + esc(roundLabel(tourney.currentRound.length)) +
-      " · Laga " + (tourney.matchIdx + 1) + "/" + matchesInRound + "</span>" +
-      '<button type="button" class="btn-ghost btn-sm" id="btn-abort-tourney">Ganti Bagan</button>' +
-      "</div>" +
-      '<div class="t-bar"><div class="t-bar-fill" style="width:' + pct + '%"></div></div>' +
-      '<div class="duel-grid">' +
-      cardMarkup(a, 0) +
-      '<div class="vs-divider" aria-hidden="true">VS</div>' +
-      cardMarkup(b, 1) +
-      "</div>";
-
-    $("btn-abort-tourney").addEventListener("click", () => {
-      tourney = null;
-      $("tourney-arena").hidden = true;
-      $("tourney-setup").hidden = false;
-    });
-
-    arena.querySelectorAll("[data-pick-duel]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const slot = Number(btn.getAttribute("data-pick-duel"));
-        const winner = slot === 0 ? a : b;
-        const loser = slot === 0 ? b : a;
-        tourney.nextRound.push(winner);
-        tourney.completedMatches++;
-        tourney.matchIdx++;
-
-        if (tourney.matchIdx >= matchesInRound) {
-          if (tourney.nextRound.length === 1) {
-            tourney.runnerUp = loser;
-            renderTourneyChampion(winner, loser);
-            return;
-          }
-          tourney.currentRound = tourney.nextRound;
-          tourney.nextRound = [];
-          tourney.matchIdx = 0;
-        }
-        renderTourneyMatch();
-      });
-    });
-  }
-
-  function renderTourneyChampion(champ, runnerUp) {
-    addHistory(champ[0]);
-    const arena = $("tourney-arena");
-    arena.innerHTML =
-      '<div class="champ-banner">' +
-      '<div style="font-size:28px;line-height:1">🏆</div>' +
-      "<h3>Juara Bacaan!</h3>" +
-      (runnerUp ? "<p>Mengalahkan <strong>" + esc(runnerUp[2]) + "</strong> di babak final.</p>" : "") +
-      "</div>" +
-      renderFullBookCard(champ) +
-      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">' +
-      '<button type="button" class="btn-primary" id="btn-tourney-again" style="flex:1">🏆 Main Lagi</button>' +
-      "</div>";
-
-    $("btn-tourney-again").addEventListener("click", () => {
-      tourney = null;
-      $("tourney-arena").hidden = true;
-      $("tourney-setup").hidden = false;
-    });
   }
 
   // ---- MODE 3: KENCAN BUTA (KARTU MISTERI) ----
@@ -1405,6 +1275,8 @@
     if (mode === "geser" && (swipeVersion !== filterVersion || !swipeBook)) nextSwipe();
     if (mode === "peti" && chestVersion !== filterVersion) dealChests();
     if (mode === "amplop" && envelopeVersion !== filterVersion) dealEnvelopes();
+    if (mode === "mood" && moodVersion !== filterVersion) resetMood();
+    setNewModeButtons();
   }
 
   function extraFiltersChanged() {
@@ -1428,7 +1300,9 @@
     chestVersion = -1;
     clearTimeout(envelopeTimer);
     envelopeVersion = -1;
+    moodVersion = -1;
     enterExtraMode(currentMode);
+    setNewModeButtons();
   }
 
   function bindExtraEvents() {
@@ -1490,6 +1364,358 @@
     $("saved-header-btn").textContent = "♥ Simpanan (" + fmt(wishlist.length) + ")";
   }
 
+  // ---- Five new modes ----
+  const MOOD_QS = [
+    { key: "mood", q: "Suasana hati bacaanmu?", opts: [
+      ["manis", "Manis & Ringan"],
+      ["drama", "Drama & Emosional"],
+      ["fantasi", "Fantasi & Kultivasi"],
+      ["aksi", "Aksi & Misteri"],
+      ["bebas", "Bebas"],
+    ]},
+    { key: "len", q: "Panjang bacaan?", opts: [
+      ["short", "Ringkas (<120 hal)"],
+      ["mid", "Sedang (120–300 hal)"],
+      ["long", "Tebal (300+ hal)"],
+      ["bebas", "Bebas"],
+    ]},
+    { key: "focus", q: "Fokus cerita?", opts: [
+      ["modern", "Modern & Hiburan"],
+      ["kuno", "Kuno & Kerajaan"],
+      ["trans", "Transmigrasi & Sistem"],
+      ["bebas", "Bebas"],
+    ]},
+  ];
+  const moodAns = { mood: "", len: "", focus: "" };
+  let moodStep = 0;
+  let moodShown = [];
+  let moodVersion = -1;
+
+  function bookHay(b) {
+    return norm([b[2], b[3], b[4], genreName(b), tagNames(b).join(" "), b[11]].join(" "));
+  }
+  function hasAny(hay, words) {
+    return words.some((w) => hay.includes(w));
+  }
+  function moodScore(b) {
+    let s = 0;
+    const hay = bookHay(b);
+    const p = b[5] || 0;
+    if (moodAns.mood === "manis" && hasAny(hay, ["manis", "ringan", "sweet", "romantis manis", "cerita manis"])) s += 3;
+    if (moodAns.mood === "drama" && hasAny(hay, ["drama", "emosional", "sedih", "tragis", "serius"])) s += 3;
+    if (moodAns.mood === "fantasi" && hasAny(hay, ["fantasi", "kultivasi", "xianxia", "siluman", "sihir"])) s += 3;
+    if (moodAns.mood === "aksi" && hasAny(hay, ["aksi", "misteri", "detektif", "horor", "petualangan", "survival"])) s += 3;
+    if (moodAns.len === "short" && p > 0 && p < 120) s += 3;
+    if (moodAns.len === "mid" && p >= 120 && p <= 300) s += 3;
+    if (moodAns.len === "long" && p > 300) s += 3;
+    if (moodAns.focus === "modern" && hasAny(hay, ["modern", "hiburan", "kota", "perkotaan", "kampus", "kantor"])) s += 3;
+    if (moodAns.focus === "kuno" && hasAny(hay, ["kuno", "kerajaan", "istana", "sejarah", "dinasti"])) s += 3;
+    if (moodAns.focus === "trans" && hasAny(hay, ["transmigrasi", "sistem", "masuk novel", "reinkarnasi", "quick wear", "terlahir kembali"])) s += 3;
+    return s;
+  }
+
+  function renderMoodQuiz() {
+    const box = $("mood-quiz");
+    if (!READY) return;
+    if (!POOL.length) {
+      box.innerHTML = emptyHTML;
+      $("mood-result").innerHTML = "";
+      return;
+    }
+    if (moodStep >= MOOD_QS.length) {
+      box.innerHTML = "";
+      return;
+    }
+    const q = MOOD_QS[moodStep];
+    box.innerHTML =
+      '<p class="mood-progress">Pertanyaan ' + (moodStep + 1) + " / 3</p>" +
+      '<div class="mood-step"><p class="mood-q">' + esc(q.q) + '</p><div class="mood-opts">' +
+      q.opts.map((o) => '<button type="button" class="pill" data-mood="' + o[0] + '">' + esc(o[1]) + "</button>").join("") +
+      "</div></div>";
+  }
+
+  function pickMoodBooks(exclude) {
+    const excluded = new Set(exclude || []);
+    const ranked = POOL.filter((b) => !excluded.has(b[0])).map((b) => ({ b, s: moodScore(b) }));
+    ranked.sort((a, b) => b.s - a.s || Math.random() - 0.5);
+    const best = ranked.filter((x) => x.s > 0);
+    const source = best.length >= 3 ? best : ranked;
+    const top = source.slice(0, Math.min(12, source.length));
+    // shuffle the strongest candidates so "Acak 3 Lagi" varies
+    for (let i = top.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [top[i], top[j]] = [top[j], top[i]];
+    }
+    return top.slice(0, Math.min(3, top.length)).map((x) => x.b);
+  }
+
+  function showMoodPicks(reroll) {
+    moodVersion = filterVersion;
+    const books = pickMoodBooks(reroll ? moodShown : []);
+    moodShown = books.map((b) => b[0]);
+    books.slice().reverse().forEach((b) => addHistory(b[0]));
+    const relaxed = books.some((b) => moodScore(b) === 0);
+    $("mood-quiz").innerHTML = "";
+    $("mood-result").innerHTML =
+      (relaxed ? '<p class="muted small mood-note">Kecocokan persis sedikit, jadi beberapa rekomendasi dilonggarkan agar tetap ada 3 pilihan.</p>' : "") +
+      (books.length ? '<div class="mood-cards">' + books.map((b) => previewHTML(b)).join("") + "</div>" : emptyHTML) +
+      '<div class="mood-actions"><button type="button" class="btn-primary" id="btn-mood-again">Acak 3 Lagi</button>' +
+      '<button type="button" class="btn-outline" id="btn-mood-reset">Ulangi Kuis</button></div>';
+  }
+
+  function resetMood() {
+    moodStep = 0;
+    moodAns.mood = "";
+    moodAns.len = "";
+    moodAns.focus = "";
+    moodShown = [];
+    $("mood-result").innerHTML = "";
+    renderMoodQuiz();
+  }
+
+  // Dadu Ganda
+  let diceBusy = false;
+  let diceTimer = null;
+  let diceLast = [];
+
+  function sampleFrom(list, count, exclude) {
+    const ex = new Set(exclude || []);
+    const src = list.filter((b) => !ex.has(b[0]));
+    const pool = src.length >= count ? src : list;
+    const copy = pool.slice();
+    const out = [];
+    while (out.length < count && copy.length) {
+      const i = Math.floor(Math.random() * copy.length);
+      out.push(copy.splice(i, 1)[0]);
+    }
+    return out;
+  }
+
+  function rollDice() {
+    if (diceBusy || !READY) return;
+    clearTimeout(diceTimer);
+    const note = $("dadu-note");
+    const result = $("dadu-result");
+    if (!POOL.length) {
+      result.innerHTML = emptyHTML;
+      note.textContent = "";
+      return;
+    }
+    let picks = [];
+    let message = "";
+    if (filterState.src === "all") {
+      const a = sampleFrom(POOL.filter((b) => b[1] === 0), 1, diceLast);
+      const b = sampleFrom(POOL.filter((b) => b[1] === 1), 1, diceLast);
+      if (a.length && b.length) {
+        picks = [a[0], b[0]];
+        message = "Satu novel dari 52shuku dan satu dari JJWXC.";
+      } else {
+        picks = sampleFrom(POOL, 2, diceLast);
+        message = "Salah satu sumber tidak punya novel yang cocok dengan filter, jadi kedua dadu diambil dari sumber yang tersedia.";
+      }
+    } else {
+      picks = sampleFrom(POOL, 2, diceLast);
+      message = "Sumber dikunci ke " + (filterState.src === "52" ? "52shuku" : "JJWXC") + ", jadi kedua novel diambil dari sumber itu.";
+    }
+    diceLast = picks.map((b) => b[0]);
+    diceBusy = true;
+    $("btn-dadu").disabled = true;
+    result.innerHTML = "";
+    note.textContent = "Dadu sedang dilempar…";
+    const stage = $("dice-stage");
+    stage.classList.remove("is-rolling");
+    void stage.offsetWidth;
+    if (!prefersReduced()) stage.classList.add("is-rolling");
+    const wait = prefersReduced() ? 0 : 900;
+    diceTimer = setTimeout(() => {
+      stage.classList.remove("is-rolling");
+      picks.forEach((b) => addHistory(b[0]));
+      note.textContent = message;
+      result.innerHTML = picks.map((b) => previewHTML(b)).join("");
+      $("btn-dadu").textContent = "🎲 Lempar Lagi";
+      $("btn-dadu").disabled = !POOL.length;
+      diceBusy = false;
+    }, wait);
+  }
+
+  // Kue Nasib
+  let cookieBook = null;
+  let cookieBusy = false;
+  let cookieTimer = null;
+
+  function oneLine(text) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return "Ada kisah yang menunggu untuk dibuka.";
+    const m = s.match(/^.*?[.!?…](?:\s|$)/);
+    let line = (m ? m[0] : s).trim();
+    if (line.length > 140) line = line.slice(0, 137).replace(/\s+\S*$/, "") + "…";
+    return line;
+  }
+
+  function crackCookie() {
+    if (cookieBusy || !READY) return;
+    clearTimeout(cookieTimer);
+    if (!POOL.length) {
+      $("kue-result").innerHTML = emptyHTML;
+      $("fortune-slip").hidden = true;
+      return;
+    }
+    cookieBusy = true;
+    $("btn-kue").disabled = true;
+    $("cookie-btn").classList.remove("is-cracked");
+    $("fortune-slip").hidden = true;
+    $("kue-result").innerHTML = "";
+    const book = newSample(1, cookieBook ? [cookieBook[0]] : [])[0];
+    cookieBook = book;
+    const reveal = () => {
+      $("cookie-btn").classList.add("is-cracked");
+      const slip = $("fortune-slip");
+      slip.hidden = false;
+      slip.textContent = "“" + oneLine(book[11]) + "”";
+      addHistory(book[0]);
+      $("kue-result").innerHTML = previewHTML(book);
+      $("btn-kue").textContent = "🥠 Buka Kue Baru";
+      $("btn-kue").disabled = false;
+      cookieBusy = false;
+    };
+    if (prefersReduced()) reveal();
+    else cookieTimer = setTimeout(reveal, 180);
+  }
+
+  // Mesin Capit
+  let clawBusy = false;
+  let clawBook = null;
+  let clawTimers = [];
+  const clawSpots = [12, 24, 36, 48, 60, 72, 84];
+
+  function fillClawFloor() {
+    $("claw-floor").innerHTML = clawSpots.map((_, i) => '<span class="capsule-mini" data-cap="' + i + '"></span>').join("");
+  }
+
+  function resetClawPose() {
+    const arm = $("claw-arm");
+    arm.classList.remove("is-down", "has-prize");
+    arm.style.left = "18%";
+  }
+
+  function dropClaw() {
+    if (clawBusy || !READY) return;
+    clawTimers.forEach(clearTimeout);
+    clawTimers = [];
+    if (!POOL.length) {
+      $("capit-result").innerHTML = emptyHTML;
+      return;
+    }
+    clawBusy = true;
+    $("btn-capit").disabled = true;
+    $("capit-result").innerHTML = "";
+    const book = newSample(1, clawBook ? [clawBook[0]] : [])[0];
+    clawBook = book;
+    const idx = Math.floor(Math.random() * clawSpots.length);
+    const arm = $("claw-arm");
+    resetClawPose();
+    fillClawFloor();
+    const later = (fn, ms) => clawTimers.push(setTimeout(fn, prefersReduced() ? 0 : ms));
+    later(() => { arm.style.left = clawSpots[idx] + "%"; }, 40);
+    later(() => { arm.classList.add("is-down"); }, 620);
+    later(() => {
+      arm.classList.add("has-prize");
+      const cap = $("claw-floor").querySelector('[data-cap="' + idx + '"]');
+      if (cap) cap.classList.add("is-taken");
+    }, 980);
+    later(() => { arm.classList.remove("is-down"); }, 1120);
+    later(() => {
+      addHistory(book[0]);
+      $("capit-result").innerHTML = previewHTML(book);
+      $("btn-capit").textContent = "🕹️ Capit Lagi";
+      $("btn-capit").disabled = false;
+      clawBusy = false;
+    }, 1450);
+  }
+
+  // Bola Ramal
+  let orbBusy = false;
+  let orbBook = null;
+  let orbTimer = null;
+  const fortunes = [
+    "Bola melihat kisah yang bikin lupa waktu malam ini…",
+    "Ada pertemuan yang pelan-pelan berubah jadi cinta.",
+    "Halaman berikutnya menyimpan kejutan yang lembut.",
+    "Bola berbisik: tokoh ini akan tinggal lebih lama di pikiranmu.",
+    "Sebuah rahasia kecil menunggu di balik sampul ini.",
+    "Malam ini cocok untuk cerita yang hangat dan dekat.",
+    "Bola melihat dua hati yang saling mencari di dunia yang ramai.",
+    "Kisah ini datang tepat saat kamu butuh teman membaca.",
+  ];
+
+  function askOrb() {
+    if (orbBusy || !READY) return;
+    clearTimeout(orbTimer);
+    if (!POOL.length) {
+      $("bola-result").innerHTML = emptyHTML;
+      $("bola-fortune").textContent = "";
+      return;
+    }
+    orbBusy = true;
+    $("btn-bola").disabled = true;
+    $("bola-result").innerHTML = "";
+    $("bola-fortune").textContent = "Kabut di dalam bola mulai berputar…";
+    const orb = $("orb");
+    orb.classList.remove("is-swirling");
+    void orb.offsetWidth;
+    orb.classList.add("is-swirling");
+    const book = newSample(1, orbBook ? [orbBook[0]] : [])[0];
+    orbBook = book;
+    const wait = prefersReduced() ? 0 : 1100;
+    orbTimer = setTimeout(() => {
+      orb.classList.remove("is-swirling");
+      $("bola-fortune").textContent = fortunes[Math.floor(Math.random() * fortunes.length)];
+      addHistory(book[0]);
+      $("bola-result").innerHTML = previewHTML(book);
+      $("btn-bola").textContent = "🔮 Ramal Lagi";
+      $("btn-bola").disabled = false;
+      orbBusy = false;
+    }, wait);
+  }
+
+  function setNewModeButtons() {
+    if (READY && !POOL.length) {
+      ["dadu-result", "kue-result", "capit-result", "bola-result"].forEach((id) => {
+        if ($(id)) $(id).innerHTML = emptyHTML;
+      });
+      if ($("fortune-slip")) $("fortune-slip").hidden = true;
+      if ($("bola-fortune")) $("bola-fortune").textContent = "";
+    }
+    const ok = READY && POOL.length > 0;
+    ["btn-dadu", "btn-kue", "btn-capit", "btn-bola"].forEach((id) => {
+      if ($(id)) $(id).disabled = !ok || (id === "btn-dadu" && diceBusy) || (id === "btn-kue" && cookieBusy) || (id === "btn-capit" && clawBusy) || (id === "btn-bola" && orbBusy);
+    });
+    if ($("cookie-btn")) $("cookie-btn").disabled = !ok;
+    if ($("orb-btn")) $("orb-btn").disabled = !ok;
+  }
+
+  function bindNewModes() {
+    $("mood-quiz").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mood]");
+      if (!btn || moodStep >= MOOD_QS.length) return;
+      moodAns[MOOD_QS[moodStep].key] = btn.getAttribute("data-mood");
+      moodStep++;
+      if (moodStep >= MOOD_QS.length) showMoodPicks(false);
+      else renderMoodQuiz();
+    });
+    $("mood-result").addEventListener("click", (e) => {
+      if (e.target.closest("#btn-mood-again")) showMoodPicks(true);
+      if (e.target.closest("#btn-mood-reset")) resetMood();
+    });
+    $("btn-dadu").addEventListener("click", rollDice);
+    $("btn-kue").addEventListener("click", crackCookie);
+    $("cookie-btn").addEventListener("click", crackCookie);
+    $("btn-capit").addEventListener("click", dropClaw);
+    $("btn-bola").addEventListener("click", askOrb);
+    $("orb-btn").addEventListener("click", askOrb);
+    fillClawFloor();
+  }
+
   // ---- Mode Switcher ----
   function switchMode(mode) {
     currentMode = mode;
@@ -1498,7 +1724,7 @@
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["gacha", "gacha5", "roda", "turnamen", "misteri", "geser", "peti", "amplop"].forEach((m) => {
+    ["gacha", "gacha5", "roda", "mood", "misteri", "geser", "peti", "amplop", "dadu", "kue", "capit", "bola"].forEach((m) => {
       const panel = $("panel-" + m);
       if (panel) panel.hidden = m !== mode;
     });
@@ -1523,6 +1749,7 @@
     }, true);
 
     bindExtraEvents();
+    bindNewModes();
 
     // Tabs
     document.querySelectorAll(".mode-tab").forEach((tab) => {
@@ -1610,15 +1837,6 @@
       });
     });
     $("btn-kocok").addEventListener("click", runGachaRoll);
-
-    // Mode 2: Tournament
-    document.querySelectorAll("[data-bracket]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        bracketSize = Number(btn.getAttribute("data-bracket"));
-        document.querySelectorAll("[data-bracket]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      });
-    });
-    $("btn-start-tourney").addEventListener("click", startTournament);
 
     // Mode 3: Mystery
     $("btn-deal-mystery").addEventListener("click", dealMysteryCards);
