@@ -476,13 +476,8 @@ def main() -> None:
     build_era()
     from build_kalender import build as build_kalender
     build_kalender()
-<<<<<<< Updated upstream
-    from build_tren import build as build_tren
-    build_tren()
-=======
     from build_musiman import build as build_musiman
     build_musiman()
->>>>>>> Stashed changes
     print(
         f"Built baihe-gacha: {stats['n']:,} novels "
         f"(52shuku={stats['n52']:,}, JJWXC={stats['njj']:,}) | "
