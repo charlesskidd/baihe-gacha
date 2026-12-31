@@ -13,6 +13,20 @@
   let queryText = "";
   let expandedIdx = -1; // index in AUTHORS
   let expandedSrc = "all";
+  let exactMode = false;
+
+  function exactNorm(s) {
+    return BG.norm(s).replace(/\s+/g, " ").trim();
+  }
+  function exactAuthorKey(raw) {
+    const s = String(raw || "").replace(/\s+/g, " ").trim();
+    const m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
+    if (m) return "zh:" + exactNorm(m[1].replace(/\s+/g, ""));
+    if (/[\u3400-\u9fff]/.test(s)) return "zh:" + exactNorm(s.replace(/\s+/g, ""));
+    const dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
+    if (dup && exactNorm(dup[1]) === exactNorm(dup[2])) return "lat:" + exactNorm(dup[1]);
+    return "lat:" + exactNorm(s);
+  }
 
   function applyFilterAndSort() {
     const q = BG.norm(queryText.trim());
@@ -25,6 +39,19 @@
       }
     }
 
+    let exactSet = null;
+    if (exactMode && queryText.trim()) {
+      const exactQuery = exactNorm(queryText.trim());
+      const exactKey = exactAuthorKey(queryText.trim());
+      exactSet = new Set();
+      AUTHORS.forEach((a, i) => {
+        if (exactNorm(a[0]) === exactQuery || (a[1] && exactNorm(a[1]) === exactQuery) ||
+            exactAuthorKey(a[0]) === exactKey || (a[1] && exactAuthorKey(a[1]) === exactKey)) {
+          exactSet.add(i);
+        }
+      });
+    }
+
     FILTERED = [];
     for (let i = 0; i < AUTHORS.length; i++) {
       const a = AUTHORS[i];
@@ -33,7 +60,9 @@
       if (filterMode === "52" && n52 === 0) continue;
       if (filterMode === "jj" && njj === 0) continue;
 
-      if (matchedAuthorByBook) {
+      if (exactSet) {
+        if (!exactSet.has(i)) continue;
+      } else if (matchedAuthorByBook) {
         if (!a[8].includes(matchedAuthorByBook)) continue;
       } else if (q) {
         const hay = BG.norm(a[0] + " " + a[1]);
@@ -164,6 +193,14 @@
       clearTimeout(t);
       t = setTimeout(() => {
         queryText = e.target.value;
+        if (exactMode) {
+          exactMode = false;
+          const url = new URL(window.location.href);
+          url.searchParams.delete("exact");
+          if (queryText) url.searchParams.set("q", queryText);
+          else url.searchParams.delete("q");
+          history.replaceState(history.state, "", url);
+        }
         expandedIdx = -1;
         applyFilterAndSort();
       }, 120);
@@ -232,6 +269,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const qParam = params.get("q");
+    exactMode = params.get("exact") === "1";
     if (qParam) {
       queryText = qParam;
       $("penulis-search").value = qParam;
