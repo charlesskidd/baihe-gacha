@@ -1,0 +1,62 @@
+/* Peta Rasa */
+.rasa-main{padding-bottom:32px}
+.rasa-main [hidden]{display:none!important}
+.rasa-hero{padding:25px 0 16px}
+.rasa-kicker{margin:0 0 7px;color:var(--accent-text);font-size:11px;letter-spacing:.13em;font-weight:800}
+.rasa-hero h1{margin:0 0 8px;font-size:clamp(30px,8vw,44px);line-height:1.08;letter-spacing:-.035em}
+.rasa-hero>p:last-child{margin:0;color:var(--muted);font-size:15px;line-height:1.55;max-width:620px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rasa-map-card{padding:12px 10px 14px;border:1px solid var(--border);border-radius:18px;background:var(--card)}
+.rasa-y-top,.rasa-y-bottom{text-align:center;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.rasa-y-top{margin-bottom:4px}
+.rasa-y-bottom{margin-top:4px}
+.rasa-map-row{display:flex;justify-content:center}
+.rasa-map-wrap{position:relative;width:100%;max-width:560px;aspect-ratio:1/1}
+#rasa-map{display:block;width:100%;height:100%;border-radius:14px;touch-action:none;cursor:crosshair;background:var(--subtle)}
+#rasa-map:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rasa-q{position:absolute;padding:3px 7px;border-radius:8px;font-size:11px;line-height:1.25;font-weight:800;pointer-events:none;background:color-mix(in srgb,var(--card) 78%,transparent);color:var(--ink)}
+.rasa-q-tl{top:8px;left:8px}
+.rasa-q-tr{top:8px;right:8px;text-align:right}
+.rasa-q-bl{bottom:8px;left:8px}
+.rasa-q-br{bottom:8px;right:8px;text-align:right}
+.rasa-x-labels{display:flex;justify-content:space-between;max-width:560px;margin:6px auto 0;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.rasa-quad-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.rasa-quad-btns button{min-height:40px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rasa-quad-btns button.is-active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.rasa-pick{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.rasa-results{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.rasa-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rasa-results-head h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.rasa-sort{display:flex;padding:3px;background:var(--subtle);border:1px solid var(--border);border-radius:999px}
+.rasa-sort button{min-height:34px;padding:4px 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rasa-sort button.is-active{background:var(--ink);color:var(--bg)}
+.rasa-status{margin:0 0 10px;color:var(--muted);font-size:12px}
+#rasa-list{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.rasa-card{display:flex;align-items:flex-start;gap:13px;min-width:0;padding:13px;background:var(--card);border:1px solid var(--border);border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rasa-card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.rasa-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rasa-cover{flex:none}
+.rasa-cover .book-cover{width:72px;height:106px;padding:6px 5px;border-radius:9px;box-shadow:0 3px 9px rgba(0,0,0,.13)}
+.rasa-cover .cv-top{font-size:7px;letter-spacing:0;padding-bottom:3px}
+.rasa-cover .cv-title{font-size:10px;line-height:1.2;-webkit-line-clamp:4;overflow-wrap:anywhere}
+.rasa-cover .cv-author{font-size:7px}
+.rasa-info{min-width:0;flex:1}
+.rasa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:var(--muted);font-size:11px}
+.rasa-pop{margin-left:auto;font-weight:700;color:var(--accent-text)}
+.rasa-card h3{font-size:16px;line-height:1.3;margin:5px 0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rasa-author{margin:0 0 6px;color:var(--muted);font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rasa-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.rasa-tags span{padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:11px;line-height:1.35;font-weight:600}
+.rasa-flavor{font-weight:700}
+.rasa-load{text-align:center;padding:14px 0 0}
+.rasa-note{margin:16px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+/* Baris kartu fitur di Jelajah (di atas grid 3x3) */
+.feature-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.feature-card{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:64px;padding:10px 11px;border:1px solid var(--accent-border);border-radius:14px;background:var(--accent-soft);color:var(--ink);text-decoration:none}
+.feature-card strong{display:block;font-size:13.5px;line-height:1.25;color:var(--accent-text)}
+.feature-card small{display:block;margin-top:3px;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.feature-card:hover{border-color:var(--accent)}
+@media(min-width:680px){
+ #rasa-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rasa-map-card{padding:16px}
+}

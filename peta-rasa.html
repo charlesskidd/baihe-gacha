@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <title>Peta Rasa · Baihe Gacha</title>
+  <meta name="description" content="Peta rasa novel: dari manis ke angst, dari ringan ke berat.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=10">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=10">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=10">
+  <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
+  <link rel="stylesheet" href="assets/style.css?v=link4">
+  <link rel="stylesheet" href="assets/peta-rasa.css?v=rasa1">
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 5.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/>
+            <path d="M12 2.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Baihe Gacha</strong>
+          <small>52shuku &amp; JJWXC</small>
+        </span>
+      </a>
+      <div class="head-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ganti tema" title="Ganti tema">
+          <svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="theme-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+          <svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/><path d="M17 3v4m-2-2h4"/></svg>
+          <span class="theme-label" id="theme-label">Terang</span>
+        </button>
+        <button type="button" class="saved-header-btn" id="saved-header-btn" aria-haspopup="dialog" aria-controls="saved-drawer" disabled>♥ Simpanan (0)</button>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Halaman utama">
+      <div class="wrap site-nav-row">
+        <a class="site-nav-link" href="./">Game</a>
+        <a class="site-nav-link" href="kembaran.html">Kembaran</a>
+        <a class="site-nav-link" href="penulis.html">Penulis</a>
+        <a class="site-nav-link is-active" href="jelajah.html" aria-current="page">Jelajah</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap rasa-main">
+    <section class="rasa-hero">
+      <p class="rasa-kicker">PETA RASA · MANIS ATAU ANGST, RINGAN ATAU BERAT</p>
+      <h1>Peta Rasa</h1>
+      <p>Ketuk atau geser penanda di peta untuk menemukan novel dengan rasa yang kamu mau. Posisi tiap novel dihitung dari genre dan tag-nya.</p>
+    </section>
+
+    <section class="rasa-map-card" aria-labelledby="rasa-map-title">
+      <h2 id="rasa-map-title" class="sr-only">Peta dua sumbu</h2>
+      <div class="rasa-y-top" aria-hidden="true">Berat ↑</div>
+      <div class="rasa-map-row">
+        <div class="rasa-map-wrap">
+          <canvas id="rasa-map" role="application" tabindex="0" aria-label="Peta rasa. Sumbu mendatar dari Manis ke Angst, sumbu tegak dari Ringan ke Berat. Ketuk, geser, atau gunakan tombol panah untuk memindahkan penanda."></canvas>
+          <span class="rasa-q rasa-q-tl" aria-hidden="true">Manis tapi<br>Dalam</span>
+          <span class="rasa-q rasa-q-tr" aria-hidden="true">Angst<br>Berat</span>
+          <span class="rasa-q rasa-q-bl" aria-hidden="true">Manis &amp;<br>Santai</span>
+          <span class="rasa-q rasa-q-br" aria-hidden="true">Angst<br>Ringan</span>
+        </div>
+      </div>
+      <div class="rasa-x-labels" aria-hidden="true"><span>← Manis</span><span>Angst →</span></div>
+      <div class="rasa-y-bottom" aria-hidden="true">↓ Ringan</div>
+      <div class="rasa-quad-btns" role="group" aria-label="Pilih kuadran">
+        <button type="button" data-qx="-50" data-qy="50">Manis tapi Dalam</button>
+        <button type="button" data-qx="50" data-qy="50">Angst Berat</button>
+        <button type="button" data-qx="-50" data-qy="-50">Manis &amp; Santai</button>
+        <button type="button" data-qx="50" data-qy="-50">Angst Ringan</button>
+      </div>
+      <p class="rasa-pick" id="rasa-pick" role="status" aria-live="polite">Memuat peta rasa…</p>
+    </section>
+
+    <section class="rasa-results" aria-labelledby="rasa-results-title">
+      <div class="rasa-results-head">
+        <h2 id="rasa-results-title">Novel Terdekat</h2>
+        <div class="rasa-sort" role="group" aria-label="Urutkan novel">
+          <button type="button" class="is-active" data-rasa-sort="populer" aria-pressed="true">Populer</button>
+          <button type="button" data-rasa-sort="acak" aria-pressed="false">Acak</button>
+        </div>
+      </div>
+      <p id="rasa-status" class="rasa-status" role="status" aria-live="polite"></p>
+      <div id="rasa-error" hidden><p>Peta rasa belum dapat dimuat. Silakan coba lagi.</p><button type="button" class="btn-primary" id="rasa-retry">Coba Lagi</button></div>
+      <div id="rasa-list"></div>
+      <div class="rasa-load"><button type="button" class="btn-outline" id="rasa-more" hidden>Muat lagi</button></div>
+      <p class="rasa-note" id="rasa-note"></p>
+    </section>
+  </main>
+
+  <dialog id="saved-drawer" class="saved-drawer" aria-labelledby="saved-drawer-title">
+    <div class="saved-drawer-head"><h2 id="saved-drawer-title">Simpanan &amp; Riwayat</h2><button type="button" class="saved-close" id="saved-close" aria-label="Tutup simpanan">&times;</button></div>
+    <div class="saved-drawer-body">
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Daftar Mau Dibaca <span class="count-chip" id="wish-count">0</span></h2>
+            <p class="muted small">Tersimpan di browser ini dari hasil mainmu.</p>
+          </div>
+          <div class="mode-mini" id="wish-filter-pills" role="group" aria-label="Filter daftar simpanan">
+            <button type="button" class="mini-pill is-active" data-wsrc="all">Semua</button>
+            <button type="button" class="mini-pill" data-wsrc="52">52shuku</button>
+            <button type="button" class="mini-pill" data-wsrc="jj">JJWXC</button>
+          </div>
+        </div>
+        <div id="wish-list" class="saved-list"></div>
+        <div class="wish-backup-bar">
+          <button type="button" class="btn-outline btn-xs" id="btn-wish-export">Salin Backup</button>
+          <button type="button" class="btn-outline btn-xs" id="btn-wish-import">Impor Backup</button>
+          <span class="wish-backup-msg" id="wish-backup-msg" hidden></span>
+        </div>
+      </div>
+
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Riwayat Kocokan <span class="count-chip" id="hist-count">0</span></h2>
+            <p class="muted small">20 novel terakhir yang muncul agar tidak hilang.</p>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="btn-clear-hist" hidden>Bersihkan</button>
+        </div>
+        <div id="hist-list" class="saved-list"></div>
+      </div>
+    <details class="saved-daily"><summary>Bacaan Hari Ini</summary>
+
+      <div class="card stage-card">
+        <div class="stage-head-row">
+          <div>
+            <h2>Bacaan Hari Ini</h2>
+            <p class="muted small" id="daily-date-label">Rekomendasi harian (WIB)</p>
+          </div>
+          <div class="mode-mini" id="daily-src-pills" role="group" aria-label="Sumber bacaan hari ini">
+            <button type="button" class="mini-pill is-active" data-dsrc="all">Gabungan</button>
+            <button type="button" class="mini-pill" data-dsrc="52">52shuku</button>
+            <button type="button" class="mini-pill" data-dsrc="jj">JJWXC</button>
+          </div>
+        </div>
+        <div id="daily-card" class="result-slot"></div>
+      </div>
+
+</details>
+    </div>
+  </dialog>
+
+<!-- Novel Detail Modal -->
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dlg-title">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-close" id="dlg-close" aria-label="Tutup">&times;</button>
+      <div id="dlg-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Consistent Koleksi Pustaka Footer (NO benzenbu link; Baihe Gacha active) -->
+  <footer class="dp-xfoot" data-dp-xfoot="2">
+    <nav class="dp-xfoot-links" aria-label="Daftar pustaka">
+      <a href="https://charlesskidd.github.io/baihe-book/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/></svg><span>Baihe Book</span></a>
+      <a href="https://charlesskidd.github.io/baihe-new-book/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>Baihe New Book</span></a>
+      <a href="https://charlesskidd.github.io/baihe-arsip/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5"/><path d="M10 12.5h4"/></svg><span>Baihe Arsip</span></a>
+      <a href="https://charlesskidd.github.io/52shuku-arsip/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.2L5.5 21V4a1 1 0 0 1 1-1z"/></svg><span>52shuku Arsip</span></a>
+      <a href="https://charlesskidd.github.io/baihe-scroll/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8"/><path d="M3 16.8l9 4.8 9-4.8"/></svg><span>Baihe Scroll</span></a>
+      <a href="https://charlesskidd.github.io/arsipgrokbot/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg><span>Arsip Grok Bot</span></a>
+      <a href="https://charlesskidd.github.io/baihe-jjwxc/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/><path d="M9 7h6M9 11h6"/></svg><span>Baihe JJWXC</span></a>
+      <span aria-current="page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Baihe Gacha</span></span>
+    </nav>
+    <span class="dp-xfoot-rule" aria-hidden="true"></span>
+    <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
+  </footer>
+
+  <script src="assets/shared.js?v=link4" defer></script>
+  <script src="assets/peta-rasa.js?v=rasa1" defer></script>
+</body>
+</html>
