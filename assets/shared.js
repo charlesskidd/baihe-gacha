@@ -274,6 +274,72 @@
     return (await SYN_CACHE.get(sh) || {})[b[0]] || "";
   }
 
+  function dialogReaderLink(b) {
+    var raw = String(b[9] || "");
+    var id = /^jj:(\d+)$/.exec(String(b[0] || ""));
+    if (id) return "https://m.jjwxc.net/book2/" + id[1] + "/1";
+    var jj = /jjwxc\.net\/(?:book2\/|onebook\.php\?novelid=)(\d+)/i.exec(raw);
+    return jj ? "https://m.jjwxc.net/book2/" + jj[1] + "/1" : raw;
+  }
+
+  function dialogAtlasQuery(raw) {
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!s || /^(tidak tercatat|penulis tidak tercatat|penulis tidak diketahui|anonim|anonymous|unknown|-|—)$/i.test(s)) return "";
+    var m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
+    if (m) return m[1].replace(/\s+/g, "");
+    var dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
+    if (dup && dup[1].toLowerCase() === dup[2].toLowerCase()) return dup[1].trim();
+    return s;
+  }
+
+  function dialogExtraActions(b) {
+    var url = dialogReaderLink(b);
+    var q = dialogAtlasQuery(b[4]);
+    return (url ? '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>' : "") +
+      (q ? '<a class="btn-outline" href="penulis.html?q=' + encodeURIComponent(q) + '&amp;exact=1">Atlas Penulis</a>' : "");
+  }
+
+  var dialogToastTimer = null;
+  function dialogToast(msg) {
+    var dlg = $("detail-dialog");
+    if (!dlg) return;
+    var t = $("dlg-copy-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "dlg-copy-toast";
+      t.className = "dlg-copy-toast";
+      t.setAttribute("role", "status");
+      t.setAttribute("aria-live", "polite");
+      dlg.appendChild(t);
+    }
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(dialogToastTimer);
+    dialogToastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  document.addEventListener("click", async function (e) {
+    var btn = e.target.closest && e.target.closest("[data-dlg-copy]");
+    if (!btn) return;
+    var url = btn.getAttribute("data-dlg-copy");
+    var ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch (err) {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+      ($("detail-dialog") || document.body).appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (ignored) {}
+      ta.remove();
+      btn.focus({ preventScroll: true });
+    }
+    dialogToast(ok ? "Tautan disalin" : "Gagal menyalin tautan");
+  });
+
   async function openDetail(id) {
     if (!READY) await loadCatalog();
     const b = BY_ID.get(id);
@@ -307,6 +373,7 @@
       (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
       '<a class="btn-outline" href="' + twinHref + '">Cari Kembaran</a>' +
       '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
+      dialogExtraActions(b) +
       "</div>";
 
     if (!dlg.open) dlg.showModal();
