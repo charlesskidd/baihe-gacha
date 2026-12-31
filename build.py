@@ -474,6 +474,8 @@ def main() -> None:
     stats = build_data()
     from build_era import build as build_era
     build_era()
+    from build_kalender import build as build_kalender
+    build_kalender()
     print(
         f"Built baihe-gacha: {stats['n']:,} novels "
         f"(52shuku={stats['n52']:,}, JJWXC={stats['njj']:,}) | "
