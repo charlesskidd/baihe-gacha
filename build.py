@@ -472,6 +472,8 @@ def main() -> None:
     generate_favicons()
     write_robots()
     stats = build_data()
+    from build_era import build as build_era
+    build_era()
     print(
         f"Built baihe-gacha: {stats['n']:,} novels "
         f"(52shuku={stats['n52']:,}, JJWXC={stats['njj']:,}) | "
