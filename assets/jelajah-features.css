@@ -1,7 +1,0 @@
-/* Baris fitur Jelajah: 2 kolom di HP, lebih lebar di layar besar */
-.feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-.feature-row>.feature-card:last-child:nth-child(odd){grid-column:1/-1}
-@media(min-width:680px){
- .feature-row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
- .feature-row>.feature-card:last-child:nth-child(odd){grid-column:auto}
-}
