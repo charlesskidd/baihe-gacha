@@ -1,0 +1,4 @@
+/* Baris fitur Jelajah: semua kartu terlihat dan tersusun rapi. */
+.feature-row{display:flex;flex-wrap:wrap;gap:8px}
+.feature-row>.feature-card{flex:1 1 calc(50% - 4px);min-width:0;overflow-wrap:anywhere}
+@media(min-width:680px){.feature-row>.feature-card{flex:1 1 calc(33.333% - 6px)}}
