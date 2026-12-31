@@ -696,7 +696,7 @@ body {
 .dlg-close:hover { background: var(--accent-soft); color: var(--accent-text); }
 .dlg-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
 .dlg-syn {
-  white-space: pre-line; font-size: 14px; line-height: 1.65; color: #163033;
+  font-size: 15px; line-height: 1.75; color: #163033; overflow-wrap: anywhere;
   background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
   padding: 13px; margin: 12px 0;
 }
@@ -1900,3 +1900,6 @@ html[data-theme="dim"] .syn-excerpt mark, html[data-theme="dark"] .syn-excerpt m
 .syn-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px; }
 .syn-score { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800; background: var(--accent); color: #fff; }
 .syn-clues { margin: 0 2px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+.dlg-syn p { margin: 0 0 12px; }
+.dlg-syn p:last-child { margin-bottom: 0; }

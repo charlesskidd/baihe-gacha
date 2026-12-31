@@ -661,6 +661,17 @@
   }
 
   // ---- Novel Detail Modal (Lazy Synopsis) ----
+  function synHTML(t) {
+    t = String(t || "").replace(/\r/g, "").trim();
+    let parts = t.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length <= 1 && t.length > 320) {
+      const sents = t.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g) || [t];
+      parts = []; let cur = "";
+      for (const s of sents) { cur += s; if (cur.length >= 260) { parts.push(cur.trim()); cur = ""; } }
+      if (cur.trim()) { if (parts.length && cur.trim().length < 80) parts[parts.length - 1] += " " + cur.trim(); else parts.push(cur.trim()); }
+    }
+    return parts.map((p) => "<p>" + esc(p) + "</p>").join("");
+  }
   async function loadSynopsis(b) {
     const sh = b[12];
     const key = String(sh).padStart(2, "0");
@@ -714,10 +725,10 @@
     try {
       const fullSyn = await loadSynopsis(b);
       const synEl = $("dlg-syn");
-      if (synEl) synEl.textContent = fullSyn || b[11] || "Sinopsis tidak tersedia.";
+      if (synEl) synEl.innerHTML = synHTML(fullSyn || b[11] || "Sinopsis tidak tersedia.");
     } catch {
       const synEl = $("dlg-syn");
-      if (synEl) synEl.textContent = b[11] || "Gagal memuat sinopsis lengkap.";
+      if (synEl) synEl.innerHTML = synHTML(b[11] || "Gagal memuat sinopsis lengkap.");
     }
   }
 
