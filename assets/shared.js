@@ -137,7 +137,7 @@
       "</div>" +
       '<h3 class="result-title">' + esc(b[2]) + "</h3>" +
       (b[3] ? '<p class="result-orig">' + esc(b[3]) + "</p>" : "") +
-      '<p class="result-author">oleh <a class="author-inline-link" href="' + authorHref + '">' + esc(b[4]) + "</a></p>" +
+      '<p class="result-author">oleh <span class="author-inline-link">' + esc(b[4]) + "</span></p>" +
       reasonHTML +
       (tags.length
         ? '<div class="tag-row">' +
@@ -145,13 +145,8 @@
           (tags.length > maxTags ? '<span class="tag-chip">+' + (tags.length - maxTags) + "</span>" : "") +
           "</div>"
         : "") +
-      (b[11] ? '<p class="result-teaser">' + esc(b[11]) + "</p>" : "") +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-outline" data-detail="' + esc(b[0]) + '">Lihat Detail</button>' +
-      '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
-      (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
-      '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
-      "</div>" +
+      expandableSynopsis(b) +
+      '<div class="result-actions">' + twoButtons(b) + "</div>" +
       "</div></article>"
     );
   }
@@ -183,28 +178,9 @@
     }
   }
 
-  function updateSavedHeader() {
-    const btn = $("saved-header-btn");
-    if (!btn) return;
-    btn.textContent = "♥ Simpanan (" + wishlist.length + ")";
-    btn.disabled = !READY;
-  }
+  function updateSavedHeader() {}
 
-  function syncWishButtons() {
-    updateSavedHeader();
-    document.querySelectorAll("[data-jsave]").forEach((btn) => {
-      const saved = isSaved(btn.getAttribute("data-jsave"));
-      btn.classList.toggle("is-saved", saved);
-      btn.setAttribute("aria-pressed", saved ? "true" : "false");
-      btn.textContent = saved ? "✓ Tersimpan" : "♥ Simpan";
-    });
-    document.querySelectorAll("[data-wish]").forEach((btn) => {
-      const id = btn.getAttribute("data-wish");
-      const saved = isSaved(id);
-      btn.classList.toggle("is-saved", saved);
-      btn.textContent = saved ? "✓ Tersimpan" : "+ Mau Dibaca";
-    });
-  }
+  function syncWishButtons() {}
 
   function toggleWishlist(id) {
     const idx = wishlist.indexOf(id);
@@ -282,27 +258,57 @@
     return jj ? "https://m.jjwxc.net/book2/" + jj[1] + "/1" : raw;
   }
 
-  function dialogAtlasQuery(raw) {
-    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
-    if (!s || /^(tidak tercatat|penulis tidak tercatat|penulis tidak diketahui|anonim|anonymous|unknown|-|—)$/i.test(s)) return "";
-    var m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
-    if (m) return m[1].replace(/\s+/g, "");
-    var dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
-    if (dup && dup[1].toLowerCase() === dup[2].toLowerCase()) return dup[1].trim();
-    return s;
+  function twoButtons(b) {
+    var url = dialogReaderLink(b);
+    return '<a class="btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Baca</a>' +
+      '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>';
   }
 
-  function dialogExtraActions(b) {
-    var url = dialogReaderLink(b);
-    var q = dialogAtlasQuery(b[4]);
-    return (url ? '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>' : "") +
-      (q ? '<a class="btn-outline" href="penulis.html?q=' + encodeURIComponent(q) + '&amp;exact=1">Atlas Penulis</a>' : "");
+  function expandableSynopsis(b) {
+    return '<div class="result-teaser tap-synopsis" data-tap-syn="' + esc(b[0]) + '" tabindex="0" aria-expanded="false">' +
+      '<div class="tap-synopsis-text">' + esc(b[11] || "Ketuk untuk memuat sinopsis.") + '</div>' +
+      '<span class="tap-synopsis-hint">Ketuk untuk baca lengkap</span></div>';
   }
+
+  document.addEventListener("click", async function (e) {
+    var el = e.target.closest && e.target.closest("[data-tap-syn]");
+    if (!el) return;
+    e.stopPropagation();
+    if (el.getAttribute("aria-busy") === "true") return;
+    var b = BY_ID.get(el.getAttribute("data-tap-syn"));
+    if (!b) return;
+    var text = el.querySelector(".tap-synopsis-text");
+    var hint = el.querySelector(".tap-synopsis-hint");
+    if (el.getAttribute("aria-expanded") === "true") {
+      el.setAttribute("aria-expanded", "false");
+      text.textContent = b[11] || "";
+      hint.textContent = "Ketuk untuk baca lengkap";
+      return;
+    }
+    el.setAttribute("aria-busy", "true");
+    hint.textContent = "Memuat sinopsis…";
+    try {
+      var full = await loadSynopsis(b);
+      text.innerHTML = synHTML(full || b[11] || "Sinopsis tidak tersedia.");
+      el.setAttribute("aria-expanded", "true");
+      hint.textContent = "Ketuk untuk meringkas";
+    } catch (err) {
+      hint.textContent = "Gagal memuat sinopsis. Ketuk untuk coba lagi.";
+    } finally {
+      el.removeAttribute("aria-busy");
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-tap-syn]")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
 
   var dialogToastTimer = null;
-  function dialogToast(msg) {
-    var dlg = $("detail-dialog");
-    if (!dlg) return;
+  function dialogToast(msg, source) {
+    var host = (source && source.closest("dialog[open]")) || document.body;
     var t = $("dlg-copy-toast");
     if (!t) {
       t = document.createElement("div");
@@ -310,8 +316,8 @@
       t.className = "dlg-copy-toast";
       t.setAttribute("role", "status");
       t.setAttribute("aria-live", "polite");
-      dlg.appendChild(t);
     }
+    host.appendChild(t);
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(dialogToastTimer);
@@ -321,6 +327,7 @@
   document.addEventListener("click", async function (e) {
     var btn = e.target.closest && e.target.closest("[data-dlg-copy]");
     if (!btn) return;
+    e.stopPropagation();
     var url = btn.getAttribute("data-dlg-copy");
     var ok = false;
     try {
@@ -331,14 +338,14 @@
       ta.value = url;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
-      ($("detail-dialog") || document.body).appendChild(ta);
+      (btn.closest("dialog[open]") || document.body).appendChild(ta);
       ta.select();
       try { ok = document.execCommand("copy"); } catch (ignored) {}
       ta.remove();
       btn.focus({ preventScroll: true });
     }
-    dialogToast(ok ? "Tautan disalin" : "Gagal menyalin tautan");
-  });
+    dialogToast(ok ? "Tautan disalin" : "Gagal menyalin tautan", btn);
+  }, true);
 
   async function openDetail(id) {
     if (!READY) await loadCatalog();
@@ -347,10 +354,6 @@
     const dlg = $("detail-dialog");
     if (!dlg) return;
     const tags = tagNames(b);
-    const saved = isSaved(b[0]);
-    const readLabel = b[1] === 0 ? "Baca di 52shuku ↗" : "Baca di JJWXC ↗";
-    const authorHref = "penulis.html?q=" + encodeURIComponent(b[4]);
-    const twinHref = "kembaran.html?id=" + encodeURIComponent(b[0]);
 
     $("dlg-body").innerHTML =
       '<div class="dlg-head">' +
@@ -364,17 +367,11 @@
       "</div>" +
       '<h2 id="dlg-title" class="result-title">' + esc(b[2]) + "</h2>" +
       (b[3] ? '<p class="result-orig">' + esc(b[3]) + "</p>" : "") +
-      '<p class="result-author">oleh <a class="author-inline-link" href="' + authorHref + '">' + esc(b[4]) + "</a></p>" +
+      '<p class="result-author">oleh ' + esc(b[4]) + "</p>" +
       "</div></div>" +
       (tags.length ? '<div class="tag-row">' + tags.map((t) => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>" : "") +
       '<div class="dlg-syn" id="dlg-syn">Memuat sinopsis lengkap…</div>' +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
-      (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
-      '<a class="btn-outline" href="' + twinHref + '">Cari Kembaran</a>' +
-      '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
-      dialogExtraActions(b) +
-      "</div>";
+      '<div class="result-actions">' + twoButtons(b) + "</div>";
 
     if (!dlg.open) dlg.showModal();
 
@@ -388,114 +385,11 @@
     }
   }
 
-  function renderDaily() {
-    const slot = $("daily-card");
-    const lbl = $("daily-date-label");
-    if (!slot || !READY) return;
-    if (lbl) lbl.textContent = formatJakartaDatePretty();
-    const list = dailySrc === "52" ? ALL.filter((b) => b[1] === 0)
-      : dailySrc === "jj" ? ALL.filter((b) => b[1] === 1) : ALL;
-    if (!list.length) {
-      slot.innerHTML = '<div class="empty-box">Belum ada data.</div>';
-      return;
-    }
-    const idx = hashStr(getJakartaDateKey() + ":" + dailySrc) % list.length;
-    slot.innerHTML = renderBookCard(list[idx]);
-  }
+  function renderDaily() {}
 
-  function renderSimpananLists() {
-    if (!READY) return;
-    const wishEl = $("wish-list");
-    const histEl = $("hist-list");
-    const wishCount = $("wish-count");
-    const histCount = $("hist-count");
-    const clearBtn = $("btn-clear-hist");
+  function renderSimpananLists() {}
 
-    const wItems = wishlist
-      .map((id) => BY_ID.get(id))
-      .filter((b) => b && (wishFilterSrc === "all" || (wishFilterSrc === "52" ? b[1] === 0 : b[1] === 1)));
-    if (wishCount) wishCount.textContent = String(wishlist.length);
-    if (wishEl) {
-      wishEl.innerHTML = wItems.length
-        ? wItems.map((b) =>
-            '<div class="saved-item">' +
-            coverHTML(b, "cv-xs") +
-            '<div class="saved-meta">' +
-            '<div class="result-badges"><span class="src-badge ' + srcClass(b) + '">' + esc(srcName(b)) + "</span>" +
-            (b[5] ? '<span class="meta-pill">' + fmt(b[5]) + " hal.</span>" : "") + "</div>" +
-            '<div class="saved-title">' + esc(b[2]) + "</div>" +
-            '<div class="saved-sub">' + esc(b[4]) + "</div>" +
-            '<div class="saved-acts">' +
-            '<button type="button" class="btn-outline btn-xs" data-detail="' + esc(b[0]) + '">Detail</button>' +
-            '<a class="btn-primary btn-xs" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a>' +
-            '<button type="button" class="btn-ghost btn-xs" data-wish="' + esc(b[0]) + '">Hapus</button>' +
-            "</div></div></div>"
-          ).join("")
-        : '<div class="empty-box">Belum ada novel di daftar Mau Dibaca.</div>';
-    }
-
-    const hItems = historyList.map((id) => BY_ID.get(id)).filter(Boolean);
-    if (histCount) histCount.textContent = String(hItems.length);
-    if (clearBtn) clearBtn.hidden = hItems.length === 0;
-    if (histEl) {
-      histEl.innerHTML = hItems.length
-        ? hItems.map((b) =>
-            '<div class="saved-item">' +
-            coverHTML(b, "cv-xs") +
-            '<div class="saved-meta">' +
-            '<div class="result-badges"><span class="src-badge ' + srcClass(b) + '">' + esc(srcName(b)) + "</span>" +
-            (b[5] ? '<span class="meta-pill">' + fmt(b[5]) + " hal.</span>" : "") + "</div>" +
-            '<div class="saved-title">' + esc(b[2]) + "</div>" +
-            '<div class="saved-sub">' + esc(b[4]) + "</div>" +
-            '<div class="saved-acts">' +
-            '<button type="button" class="btn-outline btn-xs" data-detail="' + esc(b[0]) + '">Detail</button>' +
-            '<a class="btn-primary btn-xs" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a>' +
-            "</div></div></div>"
-          ).join("")
-        : '<div class="empty-box">Belum ada riwayat kocokan.</div>';
-    }
-  }
-
-  function setupBackupUI() {
-    const expBtn = $("btn-wish-export");
-    const impBtn = $("btn-wish-import");
-    const msgEl = $("wish-backup-msg");
-    const flash = (txt) => {
-      if (!msgEl) return;
-      msgEl.textContent = txt;
-      msgEl.hidden = false;
-      clearTimeout(msgEl._t);
-      msgEl._t = setTimeout(() => { msgEl.hidden = true; }, 3500);
-    };
-    if (expBtn) {
-      expBtn.addEventListener("click", async () => {
-        if (!wishlist.length) { flash("Daftar Mau Dibaca masih kosong."); return; }
-        const code = wishlist.join(",");
-        try {
-          await navigator.clipboard.writeText(code);
-          flash("Kode simpanan (" + wishlist.length + " novel) disalin!");
-        } catch {
-          window.prompt("Salin kode simpanan ini:", code);
-        }
-      });
-    }
-    if (impBtn) {
-      impBtn.addEventListener("click", () => {
-        const raw = window.prompt("Tempel kode simpanan yang pernah kamu salin:");
-        if (!raw) return;
-        const ids = raw.split(/[\s,;]+/).map((s) => s.trim()).filter((id) => BY_ID.has(id));
-        if (!ids.length) { flash("Tidak ada ID novel yang dikenali."); return; }
-        let added = 0;
-        for (const id of ids) {
-          if (!wishlist.includes(id)) { wishlist.unshift(id); added++; }
-        }
-        saveLSJson(LS_WISH, wishlist);
-        syncWishButtons();
-        renderSimpananLists();
-        flash(added ? added + " novel berhasil ditambahkan!" : "Semua novel sudah ada di simpanan.");
-      });
-    }
-  }
+  function setupBackupUI() {}
 
   function parseUrlOrIdToBook(query) {
     const q = String(query || "").trim();
@@ -519,53 +413,6 @@
   function initShell() {
     initTheme();
     updateSavedHeader();
-
-    const savedBtn = $("saved-header-btn");
-    const savedDlg = $("saved-drawer");
-    const savedClose = $("saved-close");
-    if (savedBtn && savedDlg) {
-      savedBtn.addEventListener("click", async () => {
-        if (!READY) await loadCatalog();
-        renderSimpananLists();
-        renderDaily();
-        if (!savedDlg.open) savedDlg.showModal();
-      });
-    }
-    if (savedClose && savedDlg) {
-      savedClose.addEventListener("click", () => savedDlg.close());
-      savedDlg.addEventListener("click", (e) => { if (e.target === savedDlg) savedDlg.close(); });
-    }
-
-    const wishPills = $("wish-filter-pills");
-    if (wishPills) {
-      wishPills.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-wsrc]");
-        if (!btn) return;
-        wishFilterSrc = btn.getAttribute("data-wsrc");
-        wishPills.querySelectorAll("[data-wsrc]").forEach((x) => x.classList.toggle("is-active", x === btn));
-        renderSimpananLists();
-      });
-    }
-
-    const dailyPills = $("daily-src-pills");
-    if (dailyPills) {
-      dailyPills.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-dsrc]");
-        if (!btn) return;
-        dailySrc = btn.getAttribute("data-dsrc");
-        dailyPills.querySelectorAll("[data-dsrc]").forEach((x) => x.classList.toggle("is-active", x === btn));
-        renderDaily();
-      });
-    }
-
-    const clearHist = $("btn-clear-hist");
-    if (clearHist) {
-      clearHist.addEventListener("click", () => {
-        historyList = [];
-        saveLSJson(LS_HIST, historyList);
-        renderSimpananLists();
-      });
-    }
 
     const detDlg = $("detail-dialog");
     const detClose = $("dlg-close");
@@ -596,7 +443,7 @@
   window.BG = {
     $, esc, fmt, norm, hashStr,
     srcName, srcClass, genreName, statusName, tagNames, isSaved,
-    coverHTML, renderBookCard,
+    coverHTML, renderBookCard, twoButtons, expandableSynopsis,
     loadMeta, loadCatalog, loadSynopsis, openDetail,
     parseUrlOrIdToBook, initShell, syncWishButtons,
     getMeta: () => META,

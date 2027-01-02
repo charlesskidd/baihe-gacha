@@ -189,20 +189,7 @@
     if ($("saved-drawer") && $("saved-drawer").open) renderSimpananLists();
   }
 
-  function syncWishButtons() {
-    const badge = $("wish-badge");
-    if (badge) {
-      badge.textContent = String(wishlist.length);
-      badge.hidden = wishlist.length === 0;
-    }
-    updateSavedHeader();
-    document.querySelectorAll("[data-wish]").forEach((btn) => {
-      const id = btn.getAttribute("data-wish");
-      const saved = isSaved(id);
-      btn.classList.toggle("is-saved", saved);
-      btn.textContent = saved ? "✓ Tersimpan" : "+ Mau Dibaca";
-    });
-  }
+  function syncWishButtons() {}
 
   // ---- Filter Engine ----
   function activeFilterCount() {
@@ -401,17 +388,11 @@
       "</div>" +
       '<h3 class="result-title">' + esc(b[2]) + "</h3>" +
       (b[3] ? '<p class="result-orig">' + esc(b[3]) + "</p>" : "") +
-      '<p class="result-author">oleh <a class="author-inline-link" href="penulis.html?q=' + encodeURIComponent(b[4]) + '">' + esc(b[4]) + "</a></p>" +
+      '<p class="result-author">oleh <span class="author-inline-link">' + esc(b[4]) + "</span></p>" +
       (tags.length ? '<div class="tag-row">' + tags.map((t) => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>" : "") +
       "</div></div>" +
-      (b[11] ? '<p class="result-teaser">' + esc(b[11]) + "</p>" : "") +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-outline" data-detail="' + esc(b[0]) + '">Lihat Sinopsis Lengkap</button>' +
-      (opts.showReroll ? '<button type="button" class="btn-primary" id="btn-kocok-lagi">🎲 Kocok Lagi</button>' : "") +
-      '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
-      (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
-      '<a class="btn-outline" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
-      "</div></article>"
+      expandableSynopsis(b) +
+      '<div class="result-actions">' + twoButtons(b) + "</div></article>"
     );
   }
 
@@ -427,8 +408,6 @@
       animBusy = false;
       addHistory(picked[0]);
       $("gacha-result").innerHTML = renderFullBookCard(picked, { showReroll: true });
-      const again = $("btn-kocok-lagi");
-      if (again) again.addEventListener("click", runGachaRoll);
     };
 
     if (reduce) {
@@ -585,17 +564,12 @@
           coverHTML(b) +
           '<div class="result-info">' +
           '<span class="src-badge ' + srcClass(b) + '">' + esc(srcName(b)) + "</span>" +
-          '<h3 class="m-back-title">' + esc(b[2]) + "</h3>" +
+          '<h3 class="m-back-title" data-detail="' + esc(b[0]) + '" tabindex="0">' + esc(b[2]) + "</h3>" +
           '<p class="muted small">' + esc(b[4]) + "</p>" +
           '<p class="muted small" style="margin-top:2px">' + (b[5] ? fmt(b[5]) + " hal. · " : "") + esc(genreName(b)) + "</p>" +
           "</div></div>" +
           "</div>" +
-          '<div class="m-back-actions">' +
-          '<button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Sinopsis</button>' +
-          '<button type="button" class="btn-outline btn-sm' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
-          (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
-          '<a class="btn-primary btn-sm" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLbl + "</a>" +
-          "</div></div>" +
+          '<div class="m-back-actions">' + twoButtons(b) + "</div></div>" +
           "</div></div>"
         );
       })
@@ -603,62 +577,11 @@
   }
 
   // ---- MODE 4: HARI INI & SIMPANAN ----
-  function renderDailyPick() {
-    if (!READY || !ALL.length) return;
-    $("daily-date-label").textContent = formatJakartaDatePretty();
-    const dayKey = getJakartaDateKey();
-    const subset =
-      dailySrc === "52" ? ALL.filter((b) => b[1] === 0)
-        : dailySrc === "jj" ? ALL.filter((b) => b[1] === 1)
-          : ALL;
-    if (!subset.length) return;
-    const rng = seededRng("baihe-gacha-daily:" + dayKey + ":" + dailySrc);
-    const pick = subset[Math.floor(rng() * subset.length)];
-    $("daily-card").innerHTML = renderFullBookCard(pick);
-  }
+  function renderDailyPick() {}
 
-  function renderCompactItem(b, opts = {}) {
-    const readLbl = b[1] === 0 ? "52shuku ↗" : "JJWXC ↗";
-    const saved = isSaved(b[0]);
-    return (
-      '<div class="saved-item">' +
-      coverHTML(b) +
-      '<div class="saved-body">' +
-      '<p class="saved-title">' + esc(b[2]) + "</p>" +
-      '<div class="saved-sub"><span class="src-badge ' + srcClass(b) + '" style="font-size:10px;padding:1px 6px">' +
-      esc(srcName(b)) + "</span> · " + esc(b[4]) + (b[5] ? " · " + fmt(b[5]) + " hal." : "") + "</div>" +
-      "</div>" +
-      '<div class="saved-actions">' +
-      '<button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Sinopsis</button>' +
-      (opts.showSave ? '<button type="button" class="btn-outline btn-sm' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' + (saved ? "✓ Tersimpan" : "+ Simpan") + "</button>" : "") +
-      '<a class="btn-outline btn-sm" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLbl + "</a>" +
-      (opts.showRemove ? '<button type="button" class="btn-ghost btn-sm" data-rmwish="' + esc(b[0]) + '" aria-label="Hapus dari daftar">Hapus</button>' : "") +
-      "</div></div>"
-    );
-  }
+  function renderCompactItem() {}
 
-  function renderSimpananLists() {
-    if (!READY) return;
-
-    // Wishlist
-    const wishBooks = wishlist.map((id) => BY_ID.get(id)).filter(Boolean);
-    $("wish-count").textContent = String(wishBooks.length);
-    const filteredWish =
-      wishFilter === "52" ? wishBooks.filter((b) => b[1] === 0)
-        : wishFilter === "jj" ? wishBooks.filter((b) => b[1] === 1)
-          : wishBooks;
-    $("wish-list").innerHTML = filteredWish.length
-      ? filteredWish.map((b) => renderCompactItem(b, { showRemove: true })).join("")
-      : '<div class="empty-box">Belum ada novel di daftar Mau Dibaca. Ketuk <strong>+ Mau Dibaca</strong> saat main untuk menyimpan!</div>';
-
-    // History
-    const histBooks = historyList.map((id) => BY_ID.get(id)).filter(Boolean);
-    $("hist-count").textContent = String(histBooks.length);
-    $("btn-clear-hist").hidden = histBooks.length === 0;
-    $("hist-list").innerHTML = histBooks.length
-      ? histBooks.map((b) => renderCompactItem(b, { showSave: true })).join("")
-      : '<div class="empty-box">Riwayat kocokan masih kosong.</div>';
-  }
+  function renderSimpananLists() {}
 
   // ---- Novel Detail Modal (Lazy Synopsis) ----
   function synHTML(t) {
@@ -697,27 +620,57 @@
     return jj ? "https://m.jjwxc.net/book2/" + jj[1] + "/1" : raw;
   }
 
-  function dialogAtlasQuery(raw) {
-    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
-    if (!s || /^(tidak tercatat|penulis tidak tercatat|penulis tidak diketahui|anonim|anonymous|unknown|-|—)$/i.test(s)) return "";
-    var m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
-    if (m) return m[1].replace(/\s+/g, "");
-    var dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
-    if (dup && dup[1].toLowerCase() === dup[2].toLowerCase()) return dup[1].trim();
-    return s;
+  function twoButtons(b) {
+    var url = dialogReaderLink(b);
+    return '<a class="btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Baca</a>' +
+      '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>';
   }
 
-  function dialogExtraActions(b) {
-    var url = dialogReaderLink(b);
-    var q = dialogAtlasQuery(b[4]);
-    return (url ? '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>' : "") +
-      (q ? '<a class="btn-outline" href="penulis.html?q=' + encodeURIComponent(q) + '&amp;exact=1">Atlas Penulis</a>' : "");
+  function expandableSynopsis(b) {
+    return '<div class="result-teaser tap-synopsis" data-tap-syn="' + esc(b[0]) + '" tabindex="0" aria-expanded="false">' +
+      '<div class="tap-synopsis-text">' + esc(b[11] || "Ketuk untuk memuat sinopsis.") + '</div>' +
+      '<span class="tap-synopsis-hint">Ketuk untuk baca lengkap</span></div>';
   }
+
+  document.addEventListener("click", async function (e) {
+    var el = e.target.closest && e.target.closest("[data-tap-syn]");
+    if (!el) return;
+    e.stopPropagation();
+    if (el.getAttribute("aria-busy") === "true") return;
+    var b = BY_ID.get(el.getAttribute("data-tap-syn"));
+    if (!b) return;
+    var text = el.querySelector(".tap-synopsis-text");
+    var hint = el.querySelector(".tap-synopsis-hint");
+    if (el.getAttribute("aria-expanded") === "true") {
+      el.setAttribute("aria-expanded", "false");
+      text.textContent = b[11] || "";
+      hint.textContent = "Ketuk untuk baca lengkap";
+      return;
+    }
+    el.setAttribute("aria-busy", "true");
+    hint.textContent = "Memuat sinopsis…";
+    try {
+      var full = await loadSynopsis(b);
+      text.innerHTML = synHTML(full || b[11] || "Sinopsis tidak tersedia.");
+      el.setAttribute("aria-expanded", "true");
+      hint.textContent = "Ketuk untuk meringkas";
+    } catch (err) {
+      hint.textContent = "Gagal memuat sinopsis. Ketuk untuk coba lagi.";
+    } finally {
+      el.removeAttribute("aria-busy");
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-tap-syn]")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
 
   var dialogToastTimer = null;
-  function dialogToast(msg) {
-    var dlg = $("detail-dialog");
-    if (!dlg) return;
+  function dialogToast(msg, source) {
+    var host = (source && source.closest("dialog[open]")) || document.body;
     var t = $("dlg-copy-toast");
     if (!t) {
       t = document.createElement("div");
@@ -725,8 +678,8 @@
       t.className = "dlg-copy-toast";
       t.setAttribute("role", "status");
       t.setAttribute("aria-live", "polite");
-      dlg.appendChild(t);
     }
+    host.appendChild(t);
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(dialogToastTimer);
@@ -736,6 +689,7 @@
   document.addEventListener("click", async function (e) {
     var btn = e.target.closest && e.target.closest("[data-dlg-copy]");
     if (!btn) return;
+    e.stopPropagation();
     var url = btn.getAttribute("data-dlg-copy");
     var ok = false;
     try {
@@ -746,22 +700,20 @@
       ta.value = url;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
-      ($("detail-dialog") || document.body).appendChild(ta);
+      (btn.closest("dialog[open]") || document.body).appendChild(ta);
       ta.select();
       try { ok = document.execCommand("copy"); } catch (ignored) {}
       ta.remove();
       btn.focus({ preventScroll: true });
     }
-    dialogToast(ok ? "Tautan disalin" : "Gagal menyalin tautan");
-  });
+    dialogToast(ok ? "Tautan disalin" : "Gagal menyalin tautan", btn);
+  }, true);
 
   async function openDetail(id) {
     const b = BY_ID.get(id);
     if (!b) return;
     const dlg = $("detail-dialog");
     const tags = tagNames(b);
-    const saved = isSaved(b[0]);
-    const readLabel = b[1] === 0 ? "Baca di 52shuku ↗" : "Baca di JJWXC ↗";
 
     $("dlg-body").innerHTML =
       '<div class="dlg-head">' +
@@ -779,13 +731,7 @@
       "</div></div>" +
       (tags.length ? '<div class="tag-row">' + tags.map((t) => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>" : "") +
       '<div class="dlg-syn" id="dlg-syn">Memuat sinopsis lengkap…</div>' +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-wish="' + esc(b[0]) + '">' +
-      (saved ? "✓ Tersimpan" : "+ Mau Dibaca") + "</button>" +
-      '<a class="btn-outline" href="kembaran.html?id=' + encodeURIComponent(b[0]) + '">Cari Kembaran</a>' +
-      '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">' + readLabel + "</a>" +
-      dialogExtraActions(b) +
-      "</div>";
+      '<div class="result-actions">' + twoButtons(b) + "</div>";
 
     if (!dlg.open) dlg.showModal();
 
@@ -850,22 +796,13 @@
     const tags = tagNames(b).slice(0, n || 3);
     return tags.length ? '<div class="tag-row">' + tags.map(t => '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
   }
-  function wishHTML(b) {
-    const saved = isSaved(b[0]);
-    return '<button type="button" class="btn-outline btn-sm' + (saved ? ' is-saved' : '') + '" data-wish="' + esc(b[0]) + '">' +
-      (saved ? '✓ Tersimpan' : '+ Mau Dibaca') + '</button>';
-  }
-  function readHTML(b) {
-    return '<a class="btn-outline btn-sm" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a>';
-  }
   function previewHTML(b) {
     return '<article class="result-card preview-pop" data-book="' + esc(b[0]) + '">' +
       '<div class="result-top">' + coverHTML(b) + '<div class="result-info">' + badgesHTML(b) +
       '<h3 class="result-title">' + esc(b[2]) + '</h3><p class="result-author">oleh ' + esc(b[4]) + '</p>' +
       smallTags(b, 5) + '</div></div>' +
-      (b[11] ? '<p class="result-teaser">' + esc(b[11]) + '</p>' : '') +
-      '<div class="preview-actions"><button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Lihat Detail</button>' +
-      wishHTML(b) + readHTML(b) + '</div></article>';
+      expandableSynopsis(b) +
+      '<div class="preview-actions">' + twoButtons(b) + '</div></article>';
   }
 
   // Gacha 5x
@@ -889,9 +826,8 @@
       '<div class="g5-card" data-book="' + esc(b[0]) + '" style="--delay:' + (i * 110) + 'ms">' +
       '<div class="g5-inner"><article class="g5-front">' +
       '<div class="g5-top">' + coverHTML(b) + '<div class="result-info">' + badgesHTML(b) +
-      '<h3 class="g5-title">' + esc(b[2]) + '</h3>' + smallTags(b, 3) + '</div></div>' +
-      '<div class="g5-actions"><button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Detail</button>' +
-      wishHTML(b) + readHTML(b) + '</div></article>' +
+      '<h3 class="g5-title" data-detail="' + esc(b[0]) + '" tabindex="0">' + esc(b[2]) + '</h3>' + smallTags(b, 3) + '</div></div>' +
+      '<div class="g5-actions">' + twoButtons(b) + '</div></article>' +
       '<div class="g5-back" aria-hidden="true"><span>✦</span><small>' + (i + 1) + ' / ' + books.length + '</small></div>' +
       '</div></div>'
     ).join('');
@@ -1090,7 +1026,7 @@
   let swipeVersion = -1;
 
   function updateSwipeCounters() {
-    $("swipe-counters").textContent = "Disimpan: " + swipeSaved + " · Dilewati: " + swipeSkipped;
+    $("swipe-counters").textContent = "Dilihat: " + (swipeSaved + swipeSkipped);
   }
 
   function nextSwipe() {
@@ -1111,12 +1047,12 @@
     const b = swipeBook;
     addHistory(b[0]);
     box.innerHTML = '<article class="swipe-card" id="swipe-card" data-book="' + esc(b[0]) + '">' +
-      '<span class="swipe-stamp stamp-save" aria-hidden="true">♥ Simpan</span>' +
+      '<span class="swipe-stamp stamp-save" aria-hidden="true">→ Lanjut</span>' +
       '<span class="swipe-stamp stamp-skip" aria-hidden="true">✕ Lewati</span>' +
       coverHTML(b) + '<div class="swipe-copy">' + badgesHTML(b) +
       '<h3 class="result-title">' + esc(b[2]) + '</h3>' +
       '<p class="result-author">oleh ' + esc(b[4]) + '</p>' + smallTags(b, 4) +
-      '<p class="result-teaser">' + esc(b[11] || "Sinopsis belum tersedia.") + '</p>' +
+      expandableSynopsis(b) +
       '<button type="button" class="btn-outline btn-sm" data-detail="' + esc(b[0]) + '">Sinopsis</button>' +
       '</div></article>';
     buttons.hidden = false;
@@ -1128,7 +1064,7 @@
     swipeBusy = true;
     if (save) {
       swipeSaved++;
-      if (!isSaved(swipeBook[0])) toggleWishlist(swipeBook[0]);
+      
     } else {
       swipeSkipped++;
     }
@@ -1390,51 +1326,6 @@
       const el = e.target.closest("[data-envelope]");
       if (el) openEnvelope(Number(el.getAttribute("data-envelope")));
     });
-    $("saved-header-btn").addEventListener("click", openSavedDrawer);
-    $("saved-close").addEventListener("click", () => $("saved-drawer").close());
-    // Backup Salin / Impor Mau Dibaca
-    const expBtn = $("btn-wish-export");
-    const impBtn = $("btn-wish-import");
-    const msgEl = $("wish-backup-msg");
-    const flashBackup = (txt) => {
-      if (!msgEl) return;
-      msgEl.textContent = txt;
-      msgEl.hidden = false;
-      clearTimeout(msgEl._t);
-      msgEl._t = setTimeout(() => { msgEl.hidden = true; }, 3500);
-    };
-    if (expBtn) {
-      expBtn.addEventListener("click", async () => {
-        if (!wishlist.length) { flashBackup("Daftar Mau Dibaca masih kosong."); return; }
-        const code = wishlist.join(",");
-        try {
-          await navigator.clipboard.writeText(code);
-          flashBackup("Kode simpanan (" + wishlist.length + " novel) disalin!");
-        } catch {
-          window.prompt("Salin kode simpanan ini:", code);
-        }
-      });
-    }
-    if (impBtn) {
-      impBtn.addEventListener("click", () => {
-        const raw = window.prompt("Tempel kode simpanan yang pernah kamu salin:");
-        if (!raw) return;
-        const ids = raw.split(/[\s,;]+/).map((s) => s.trim()).filter((id) => BY_ID.has(id));
-        if (!ids.length) { flashBackup("Tidak ada ID novel yang dikenali."); return; }
-        let added = 0;
-        for (const id of ids) {
-          if (!wishlist.includes(id)) { wishlist.unshift(id); added++; }
-        }
-        saveLSJson(LS_WISH, wishlist);
-        syncWishButtons();
-        renderSimpananLists();
-        flashBackup(added ? added + " novel berhasil ditambahkan!" : "Semua novel sudah ada di simpanan.");
-      });
-    }
-
-    $("saved-drawer").addEventListener("click", e => {
-      if (e.target === $("saved-drawer")) $("saved-drawer").close();
-    });
     $("btn-g5").addEventListener("click", drawGacha5);
     $("btn-wheel").addEventListener("click", spinWheel);
     $("btn-wheel-reset").addEventListener("click", refreshWheel);
@@ -1443,7 +1334,6 @@
       if (e.target.closest("[data-wheel-refresh]")) refreshWheel();
     });
     $("btn-swipe-skip").addEventListener("click", () => decideSwipe(false));
-    $("btn-swipe-save").addEventListener("click", () => decideSwipe(true));
     $("btn-swipe-reset").addEventListener("click", () => {
       swipeSaved = 0;
       swipeSkipped = 0;
@@ -1471,17 +1361,9 @@
     });
   }
 
-  function openSavedDrawer() {
-    if (!READY) return;
-    renderSimpananLists();
-    renderDailyPick();
-    const d = $("saved-drawer");
-    if (!d.open) d.showModal();
-  }
+  function openSavedDrawer() {}
 
-  function updateSavedHeader() {
-    $("saved-header-btn").textContent = "♥ Simpanan (" + fmt(wishlist.length) + ")";
-  }
+  function updateSavedHeader() {}
 
   // ---- Five new modes ----
   const MOOD_QS = [
@@ -1851,10 +1733,6 @@
     if (mode === "misteri" && READY && mysteryCards.length === 0) {
       dealMysteryCards();
     }
-    if (mode === "simpanan" && READY) {
-      renderDailyPick();
-      renderSimpananLists();
-    }
   }
 
   // ---- Event Wiring ----
@@ -1997,27 +1875,6 @@
       addHistory(mysteryCards[idx].book[0]);
     });
 
-    // Mode 4: Daily & Saved
-    $("daily-src-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-dsrc]");
-      if (!btn) return;
-      dailySrc = btn.getAttribute("data-dsrc");
-      $("daily-src-pills").querySelectorAll(".mini-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderDailyPick();
-    });
-    $("wish-filter-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-wsrc]");
-      if (!btn) return;
-      wishFilter = btn.getAttribute("data-wsrc");
-      $("wish-filter-pills").querySelectorAll(".mini-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderSimpananLists();
-    });
-    $("btn-clear-hist").addEventListener("click", () => {
-      historyList = [];
-      saveLSJson(LS_HIST, historyList);
-      renderSimpananLists();
-    });
-
     // Delegated detail / wishlist / remove clicks
     document.addEventListener("click", (e) => {
       const det = e.target.closest("[data-detail]");
@@ -2025,14 +1882,12 @@
         openDetail(det.getAttribute("data-detail"));
         return;
       }
-      const w = e.target.closest("[data-wish]");
-      if (w) {
-        toggleWishlist(w.getAttribute("data-wish"));
-        return;
-      }
-      const rm = e.target.closest("[data-rmwish]");
-      if (rm) {
-        toggleWishlist(rm.getAttribute("data-rmwish"));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("h3[data-detail]")) {
+        e.preventDefault();
+        openDetail(e.target.getAttribute("data-detail"));
       }
     });
 
@@ -2084,7 +1939,6 @@
 
       populateFilterControls();
       applyFilters();
-      $("saved-header-btn").disabled = false;
       syncWishButtons();
       renderDailyPick();
       renderSimpananLists();

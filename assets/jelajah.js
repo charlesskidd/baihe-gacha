@@ -73,13 +73,8 @@
     });
   }
 
-  function saveButton(b) {
-    const saved = BG.isSaved(b[0]);
-    return '<button type="button" class="btn-outline j-save' + (saved ? " is-saved" : "") + '" data-jsave="' + esc(b[0]) + '" aria-pressed="' + saved + '">' +
-      (saved ? "✓ Tersimpan" : "♥ Simpan") + "</button>";
-  }
   function authorLink(b) {
-    return '<a class="author-inline-link" href="penulis.html?q=' + encodeURIComponent(b[4]) + '">' + esc(b[4]) + "</a>";
+    return '<span class="author-inline-link">' + esc(b[4]) + "</span>";
   }
   function badges(b) {
     return '<div class="result-badges"><span class="src-badge ' + BG.srcClass(b) + '">' + BG.srcName(b) + "</span>" +
@@ -96,26 +91,23 @@
     return '<article class="j-card" data-jcard="' + esc(b[0]) + '">' +
       '<div class="j-cover" data-detail="' + esc(b[0]) + '" role="button" tabindex="0" aria-label="Lihat detail novel">' + BG.coverHTML(b) + "</div>" +
       '<div class="j-card-info">' + badges(b) +
-      '<h3><button type="button" class="j-title" data-detail="' + esc(b[0]) + '">' + esc(b[2]) + "</button></h3>" +
+      '<h3><span class="j-title" data-detail="' + esc(b[0]) + '" tabindex="0">' + esc(b[2]) + "</span></h3>" +
       '<p class="j-author">' + authorLink(b) + "</p>" +
       '<p class="j-genre">' + esc(BG.genreName(b)) + "</p>" +
       tagsHTML(b, 4) +
-      '<div class="j-card-actions">' + saveButton(b) +
-      '<button type="button" class="btn-ghost" data-detail="' + esc(b[0]) + '">Lihat Detail</button></div>' +
+      '<div class="j-card-actions">' + BG.twoButtons(b) + "</div>"  +
       "</div></article>";
   }
   function feedCard(b) {
     return '<article class="j-post" data-feed-id="' + esc(b[0]) + '">' +
       '<div class="j-post-head">' +
       '<div class="j-cover" data-detail="' + esc(b[0]) + '" role="button" tabindex="0" aria-label="Lihat detail novel">' + BG.coverHTML(b) + "</div>" +
-      '<div class="j-card-info"><h3><button type="button" class="j-title" data-detail="' + esc(b[0]) + '">' + esc(b[2]) + "</button></h3>" +
+      '<div class="j-card-info"><h3><span class="j-title" data-detail="' + esc(b[0]) + '" tabindex="0">' + esc(b[2]) + "</span></h3>" +
       '<p class="j-author">' + authorLink(b) + "</p>" + badges(b) +
       '<p class="j-genre">' + esc(BG.genreName(b)) + "</p></div></div>" +
       tagsHTML(b, 6) +
       '<div class="j-synopsis" data-syn="' + esc(b[0]) + '" data-state="pending"><p class="muted">Memuat sinopsis…</p></div>' +
-      '<div class="j-post-actions">' + saveButton(b) +
-      '<a class="btn-outline" href="kembaran.html?id=' + encodeURIComponent(b[0]) + '">Cari Kembaran</a>' +
-      '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a></div>' +
+      '<div class="j-post-actions">' + BG.twoButtons(b) + "</div>" +
       "</article>";
   }
 
@@ -198,8 +190,14 @@
     expandedText.set(el, text);
     const long = text.length > 500;
     el.innerHTML = paragraphs(long && !expanded ? shorten(text) : text) +
-      (long ? '<button type="button" class="j-expand" data-expand aria-expanded="' + expanded + '">' +
-        (expanded ? "Tampilkan lebih sedikit" : "Tampilkan selengkapnya") + "</button>" : "");
+      (long ? '<span class="tap-synopsis-hint">' +
+        (expanded ? "Ketuk untuk meringkas" : "Ketuk untuk baca lengkap") + "</span>" : "");
+    if (long) {
+      el.setAttribute("data-expand", "");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-expanded", String(expanded));
+      el.style.cursor = "pointer";
+    }
   }
 
   function appendFeed(state, listId, moreId, countId) {
@@ -661,6 +659,11 @@
       if (card) BG.openDetail(card.dataset.jcard);
     });
     $("main").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("span[data-detail], .j-synopsis[data-expand]")) {
+        e.preventDefault();
+        e.target.click();
+        return;
+      }
       if ((e.key === "Enter" || e.key === " ") && e.target.matches(".j-cover[data-detail]")) {
         e.preventDefault();
         BG.openDetail(e.target.dataset.detail);

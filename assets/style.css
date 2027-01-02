@@ -1914,3 +1914,28 @@ html[data-theme="dim"] .syn-excerpt mark, html[data-theme="dark"] .syn-excerpt m
   box-shadow: 0 4px 16px rgba(0,0,0,.25); pointer-events: none; white-space: nowrap;
 }
 .dlg-copy-toast[hidden] { display: none !important; }
+
+/* Two actions per novel */
+.result-actions > *, .preview-actions > *, .m-back-actions > *,
+.j-card-actions > *, .j-post-actions > * {
+  flex: 1 1 40%; min-width: 0; box-sizing: border-box;
+  min-height: 42px; padding: 9px 6px; text-align: center;
+  white-space: nowrap; font-size: 14px;
+}
+.g5-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g5-actions > * { min-height: 42px; font-size: 14px; }
+.j-card-actions { margin-top: 10px; }
+.two-buttons { display: flex; gap: 8px; }
+.tap-synopsis { cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.tap-synopsis-text { font-size: 18px; line-height: 1.8; white-space: pre-line; }
+.tap-synopsis-text p { margin: 0 0 1.1em; }
+.tap-synopsis-text p:last-child { margin-bottom: 0; }
+.tap-synopsis-hint { display: block; margin-top: 8px; color: var(--muted, #64748b); font-size: 13px; font-weight: 500; }
+h3[data-detail] { cursor: pointer; }
+.dlg-copy-toast {
+  position: fixed; left: 50%; right: auto; top: auto; bottom: 24px;
+  transform: translateX(-50%); z-index: 10000;
+}
+
+span.author-inline-link,.result-author span.author-inline-link,.result-author{color:inherit}
+.result-author span.author-inline-link{color:var(--muted,#4b5563);border-bottom:0;text-decoration:none}

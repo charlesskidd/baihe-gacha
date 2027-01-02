@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=10">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=10">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=link4">
+  <link rel="stylesheet" href="assets/style.css?v=dua20270102">
   <link rel="stylesheet" href="assets/lini-masa.css?v=era1">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/><path d="M17 3v4m-2-2h4"/></svg>
           <span class="theme-label" id="theme-label">Terang</span>
         </button>
-        <button type="button" class="saved-header-btn" id="saved-header-btn" aria-haspopup="dialog" aria-controls="saved-drawer" disabled>♥ Simpanan (0)</button>
       </div>
     </div>
     <nav class="site-nav" aria-label="Halaman utama">
@@ -98,59 +97,6 @@
     </section>
   </main>
 
-  <dialog id="saved-drawer" class="saved-drawer" aria-labelledby="saved-drawer-title">
-    <div class="saved-drawer-head"><h2 id="saved-drawer-title">Simpanan &amp; Riwayat</h2><button type="button" class="saved-close" id="saved-close" aria-label="Tutup simpanan">&times;</button></div>
-    <div class="saved-drawer-body">
-      <div class="card stage-card">
-        <div class="stage-head-row">
-          <div>
-            <h2>Daftar Mau Dibaca <span class="count-chip" id="wish-count">0</span></h2>
-            <p class="muted small">Tersimpan di browser ini dari hasil mainmu.</p>
-          </div>
-          <div class="mode-mini" id="wish-filter-pills" role="group" aria-label="Filter daftar simpanan">
-            <button type="button" class="mini-pill is-active" data-wsrc="all">Semua</button>
-            <button type="button" class="mini-pill" data-wsrc="52">52shuku</button>
-            <button type="button" class="mini-pill" data-wsrc="jj">JJWXC</button>
-          </div>
-        </div>
-        <div id="wish-list" class="saved-list"></div>
-        <div class="wish-backup-bar">
-          <button type="button" class="btn-outline btn-xs" id="btn-wish-export">Salin Backup</button>
-          <button type="button" class="btn-outline btn-xs" id="btn-wish-import">Impor Backup</button>
-          <span class="wish-backup-msg" id="wish-backup-msg" hidden></span>
-        </div>
-      </div>
-
-      <div class="card stage-card">
-        <div class="stage-head-row">
-          <div>
-            <h2>Riwayat Kocokan <span class="count-chip" id="hist-count">0</span></h2>
-            <p class="muted small">20 novel terakhir yang muncul agar tidak hilang.</p>
-          </div>
-          <button type="button" class="btn-ghost btn-sm" id="btn-clear-hist" hidden>Bersihkan</button>
-        </div>
-        <div id="hist-list" class="saved-list"></div>
-      </div>
-    <details class="saved-daily"><summary>Bacaan Hari Ini</summary>
-
-      <div class="card stage-card">
-        <div class="stage-head-row">
-          <div>
-            <h2>Bacaan Hari Ini</h2>
-            <p class="muted small" id="daily-date-label">Rekomendasi harian (WIB)</p>
-          </div>
-          <div class="mode-mini" id="daily-src-pills" role="group" aria-label="Sumber bacaan hari ini">
-            <button type="button" class="mini-pill is-active" data-dsrc="all">Gabungan</button>
-            <button type="button" class="mini-pill" data-dsrc="52">52shuku</button>
-            <button type="button" class="mini-pill" data-dsrc="jj">JJWXC</button>
-          </div>
-        </div>
-        <div id="daily-card" class="result-slot"></div>
-      </div>
-
-</details>
-    </div>
-  </dialog>
 
 <!-- Novel Detail Modal -->
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dlg-title">
@@ -176,7 +122,7 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/shared.js?v=link4" defer></script>
+  <script src="assets/shared.js?v=dua20270102" defer></script>
   <script src="assets/kembaran.js?v=11" defer></script>
 </body>
 </html>

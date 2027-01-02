@@ -205,15 +205,12 @@
       '<div><div class="result-badges"><span class="src-badge ' + BG.srcClass(b) + '">' + esc(BG.srcName(b)) + "</span>" +
       (b[5] ? '<span class="meta-pill">' + fmt(b[5]) + " hal.</span>" : "") +
       '<span class="meta-pill">' + esc(BG.statusName(b)) + "</span></div>" +
-      '<h3 class="result-title"><button type="button" class="j-title" data-detail="' + esc(b[0]) + '">' + esc(b[2]) + "</button></h3>" +
-      '<p class="j-author"><a class="author-inline-link" href="penulis.html?q=' + encodeURIComponent(b[4]) + '">' + esc(b[4]) + "</a></p>" +
+      '<h3 class="result-title"><span class="j-title" data-detail="' + esc(b[0]) + '" tabindex="0">' + esc(b[2]) + "</span></h3>" +
+      '<p class="j-author"><span class="author-inline-link">' + esc(b[4]) + "</span></p>" +
       '<p class="j-genre">' + esc(BG.genreName(b)) + "</p></div></div>" +
       '<div class="tag-row">' + chips + "</div>" +
       '<div class="cmp-syn" data-cmp-syn="' + esc(b[0]) + '">Memuat sinopsis…</div>' +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-outline' + (saved ? " is-saved" : "") + '" data-jsave="' + esc(b[0]) + '">' + (saved ? "✓ Tersimpan" : "♥ Simpan") + "</button>" +
-      '<a class="btn-primary" href="' + esc(b[9]) + '" target="_blank" rel="noopener noreferrer">Baca ↗</a>' +
-      "</div></article>";
+      '<div class="result-actions">' + BG.twoButtons(b) + "</div></article>";
   }
   function renderCompare() {
     let summary = "";
