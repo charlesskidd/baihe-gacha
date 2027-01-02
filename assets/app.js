@@ -1316,6 +1316,7 @@
     clearTimeout(envelopeTimer);
     envelopeVersion = -1;
     moodVersion = -1;
+    resetSlotForFilters();
     enterExtraMode(currentMode);
     setNewModeButtons();
   }
@@ -1474,69 +1475,139 @@
     renderMoodQuiz();
   }
 
-  // Dadu Ganda
-  let diceBusy = false;
-  let diceTimer = null;
-  let diceLast = [];
+  // Mesin Slot
+  const SLOT_SYMBOLS = ["📖", "🌸", "💕", "⭐", "🏮", "🌙"];
+  let slotBusy = false;
+  let slotLast = [];
+  let slotTimers = [];
+  let slotAnimations = [];
 
-  function sampleFrom(list, count, exclude) {
-    const ex = new Set(exclude || []);
-    const src = list.filter((b) => !ex.has(b[0]));
-    const pool = src.length >= count ? src : list;
-    const copy = pool.slice();
-    const out = [];
-    while (out.length < count && copy.length) {
-      const i = Math.floor(Math.random() * copy.length);
-      out.push(copy.splice(i, 1)[0]);
-    }
-    return out;
-  }
-
-  function rollDice() {
-    if (diceBusy || !READY) return;
-    clearTimeout(diceTimer);
-    const note = $("dadu-note");
-    const result = $("dadu-result");
+  function spinSlot() {
+    if (slotBusy || !READY) return;
+    const note = $("slot-note");
+    const result = $("slot-result");
+    const machine = $("slot-machine");
+    const jackpot = $("slot-jackpot");
+    const btn = $("btn-slot");
     if (!POOL.length) {
       result.innerHTML = emptyHTML;
       note.textContent = "";
+      jackpot.hidden = true;
+      machine.classList.remove("is-jackpot");
       return;
     }
-    let picks = [];
-    let message = "";
-    if (filterState.src === "all") {
-      const a = sampleFrom(POOL.filter((b) => b[1] === 0), 1, diceLast);
-      const b = sampleFrom(POOL.filter((b) => b[1] === 1), 1, diceLast);
-      if (a.length && b.length) {
-        picks = [a[0], b[0]];
-        message = "Satu novel dari 52shuku dan satu dari JJWXC.";
-      } else {
-        picks = sampleFrom(POOL, 2, diceLast);
-        message = "Salah satu sumber tidak punya novel yang cocok dengan filter, jadi kedua dadu diambil dari sumber yang tersedia.";
-      }
-    } else {
-      picks = sampleFrom(POOL, 2, diceLast);
-      message = "Sumber dikunci ke " + (filterState.src === "52" ? "52shuku" : "JJWXC") + ", jadi kedua novel diambil dari sumber itu.";
-    }
-    diceLast = picks.map((b) => b[0]);
-    diceBusy = true;
-    $("btn-dadu").disabled = true;
+    const pick = () => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    const finals = [pick(), pick(), pick()];
+    if (Math.random() < 0.06) finals[1] = finals[2] = finals[0];
+    const reels = Array.from(machine.querySelectorAll(".slot-reel"));
+    const reduced = prefersReduced();
+    slotBusy = true;
+    btn.disabled = true;
     result.innerHTML = "";
-    note.textContent = "Dadu sedang dilempar…";
-    const stage = $("dice-stage");
-    stage.classList.remove("is-rolling");
-    void stage.offsetWidth;
-    if (!prefersReduced()) stage.classList.add("is-rolling");
-    const wait = prefersReduced() ? 0 : 900;
-    diceTimer = setTimeout(() => {
-      stage.classList.remove("is-rolling");
-      picks.forEach((b) => addHistory(b[0]));
-      note.textContent = message;
-      result.innerHTML = picks.map((b) => previewHTML(b)).join("");
-      $("btn-dadu").textContent = "🎲 Lempar Lagi";
-      $("btn-dadu").disabled = !POOL.length;
-      diceBusy = false;
-    }, wait);
+    jackpot.hidden = true;
+    machine.classList.remove("is-jackpot");
+    note.textContent = reduced ? "" : "Gulungan sedang berputar…";
+
+    function settle(reel, symbol) {
+      const strip = reel.querySelector(".slot-strip");
+      strip.getAnimations().forEach((a) => a.cancel());
+      strip.innerHTML = "<span>" + symbol + "</span>";
+      reel.classList.remove("is-spinning");
+    }
+
+    function reveal() {
+      slotTimers.forEach((t) => clearTimeout(t));
+      slotTimers = [];
+      reels.forEach((reel, i) => settle(reel, finals[i]));
+      slotAnimations = [];
+      machine.classList.remove("is-spinning");
+      note.textContent = "";
+      const book = newSample(1, slotLast)[0];
+      if (book) {
+        slotLast = [book[0]];
+        addHistory(book[0]);
+        result.innerHTML = previewHTML(book);
+        btn.textContent = "🎰 Tarik Lagi";
+        const won = finals[0] === finals[1] && finals[1] === finals[2];
+        jackpot.hidden = !won;
+        machine.classList.toggle("is-jackpot", won);
+      } else {
+        result.innerHTML = emptyHTML;
+      }
+      slotBusy = false;
+      btn.disabled = !POOL.length;
+    }
+
+    if (reduced) {
+      reveal();
+      return;
+    }
+
+    machine.classList.remove("is-pulled");
+    void machine.offsetWidth;
+    machine.classList.add("is-spinning", "is-pulled");
+    const durations = [1100, 1550, 2000];
+    reels.forEach((reel, i) => {
+      const strip = reel.querySelector(".slot-strip");
+      const current = strip.textContent.trim() || SLOT_SYMBOLS[i];
+      const sequence = [current];
+      const count = 10 + i * 4;
+      while (sequence.length <= count) {
+        let next = pick();
+        if (next === sequence[sequence.length - 1]) {
+          next = SLOT_SYMBOLS[(SLOT_SYMBOLS.indexOf(next) + 1) % SLOT_SYMBOLS.length];
+        }
+        sequence.push(next);
+      }
+      sequence[sequence.length - 1] = finals[i];
+      strip.innerHTML = sequence.map((sym) => "<span>" + sym + "</span>").join("");
+      reel.classList.add("is-spinning");
+      if (strip.animate) {
+        const end = -100 * (sequence.length - 1) / sequence.length;
+        slotAnimations.push(strip.animate([
+          { transform: "translateY(0)" },
+          { transform: "translateY(" + end + "%)" }
+        ], { duration: durations[i], easing: "cubic-bezier(.25,.12,.20,1)", fill: "forwards" }));
+      }
+      slotTimers.push(setTimeout(() => settle(reel, finals[i]), durations[i]));
+    });
+    slotTimers.push(setTimeout(reveal, durations[durations.length - 1] + 150));
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => {
+      if (!slotBusy) {
+        motion.removeEventListener("change", onChange);
+        return;
+      }
+      if (motion.matches) {
+        motion.removeEventListener("change", onChange);
+        reveal();
+      }
+    };
+    if (motion.addEventListener) {
+      motion.addEventListener("change", onChange);
+      slotTimers.push(setTimeout(() => motion.removeEventListener("change", onChange), durations[2] + 300));
+    }
+  }
+
+  function resetSlotForFilters() {
+    const machine = $("slot-machine");
+    if (!machine) return;
+    slotTimers.forEach((t) => clearTimeout(t));
+    slotTimers = [];
+    slotAnimations.forEach((a) => a.cancel());
+    slotAnimations = [];
+    machine.querySelectorAll(".slot-strip").forEach((strip, i) => {
+      if (slotBusy) strip.innerHTML = "<span>" + SLOT_SYMBOLS[i] + "</span>";
+      strip.parentElement.classList.remove("is-spinning");
+    });
+    slotBusy = false;
+    slotLast = [];
+    machine.classList.remove("is-spinning", "is-pulled", "is-jackpot");
+    $("slot-jackpot").hidden = true;
+    $("slot-note").textContent = "";
+    $("slot-result").innerHTML = "";
+    $("btn-slot").textContent = "🎰 Tarik Tuas";
   }
 
   // Kue Nasib
@@ -1681,15 +1752,17 @@
 
   function setNewModeButtons() {
     if (READY && !POOL.length) {
-      ["dadu-result", "kue-result", "capit-result", "bola-result"].forEach((id) => {
+      ["slot-result", "kue-result", "capit-result", "bola-result"].forEach((id) => {
         if ($(id)) $(id).innerHTML = emptyHTML;
       });
       if ($("fortune-slip")) $("fortune-slip").hidden = true;
+      if ($("slot-jackpot")) $("slot-jackpot").hidden = true;
+      if ($("slot-machine")) $("slot-machine").classList.remove("is-jackpot");
       if ($("bola-fortune")) $("bola-fortune").textContent = "";
     }
     const ok = READY && POOL.length > 0;
-    ["btn-dadu", "btn-kue", "btn-capit", "btn-bola"].forEach((id) => {
-      if ($(id)) $(id).disabled = !ok || (id === "btn-dadu" && diceBusy) || (id === "btn-kue" && cookieBusy) || (id === "btn-capit" && clawBusy) || (id === "btn-bola" && orbBusy);
+    ["btn-slot", "btn-kue", "btn-capit", "btn-bola"].forEach((id) => {
+      if ($(id)) $(id).disabled = !ok || (id === "btn-slot" && slotBusy) || (id === "btn-kue" && cookieBusy) || (id === "btn-capit" && clawBusy) || (id === "btn-bola" && orbBusy);
     });
     if ($("cookie-btn")) $("cookie-btn").disabled = !ok;
     if ($("orb-btn")) $("orb-btn").disabled = !ok;
@@ -1708,7 +1781,7 @@
       if (e.target.closest("#btn-mood-again")) showMoodPicks(true);
       if (e.target.closest("#btn-mood-reset")) resetMood();
     });
-    $("btn-dadu").addEventListener("click", rollDice);
+    $("btn-slot").addEventListener("click", spinSlot);
     $("btn-kue").addEventListener("click", crackCookie);
     $("cookie-btn").addEventListener("click", crackCookie);
     $("btn-capit").addEventListener("click", dropClaw);
@@ -1725,7 +1798,7 @@
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["gacha", "gacha5", "roda", "mood", "misteri", "geser", "peti", "amplop", "dadu", "kue", "capit", "bola"].forEach((m) => {
+    ["gacha", "gacha5", "roda", "mood", "misteri", "geser", "peti", "amplop", "slot", "kue", "capit", "bola"].forEach((m) => {
       const panel = $("panel-" + m);
       if (panel) panel.hidden = m !== mode;
     });
@@ -1780,7 +1853,8 @@
       tab.addEventListener("click", () => switchMode(tab.getAttribute("data-mode")));
     });
     try {
-      const qm = new URLSearchParams(location.search).get("mode");
+      const requestedMode = new URLSearchParams(location.search).get("mode");
+      const qm = requestedMode === "dadu" ? "slot" : requestedMode;
       const qt = qm && document.querySelector('.mode-tab[data-mode="' + qm.replace(/[^\w]/g, "") + '"]');
       if (qt) { switchMode(qm); setTimeout(() => qt.scrollIntoView({ block: "center", inline: "center" }), 60); }
     } catch (e) {}

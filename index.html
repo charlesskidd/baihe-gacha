@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=10">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=10">
   <script>(function(){try{var t=localStorage.getItem("baihe_gacha_theme");if(t!=="light"&&t!=="dim"&&t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dim"?"#15202b":t==="dark"?"#000000":"#ffffff");}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=hint1">
+  <link rel="stylesheet" href="assets/style.css?v=slot1">
   <link rel="stylesheet" href="assets/lini-masa.css?v=era1">
 </head>
 <body>
@@ -68,7 +68,7 @@
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-geser" id="tab-geser" data-mode="geser"><span class="tab-ico" aria-hidden="true">👉</span><span class="tab-lbl">Geser</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-peti" id="tab-peti" data-mode="peti"><span class="tab-ico" aria-hidden="true">🎁</span><span class="tab-lbl">Peti 3×3</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-amplop" id="tab-amplop" data-mode="amplop"><span class="tab-ico" aria-hidden="true">✉️</span><span class="tab-lbl">Amplop</span></button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-dadu" id="tab-dadu" data-mode="dadu"><span class="tab-ico" aria-hidden="true">🎲</span><span class="tab-lbl">Dadu Ganda</span></button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-slot" id="tab-slot" data-mode="slot"><span class="tab-ico" aria-hidden="true">🎰</span><span class="tab-lbl">Mesin Slot</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-kue" id="tab-kue" data-mode="kue"><span class="tab-ico" aria-hidden="true">🥠</span><span class="tab-lbl">Kue Nasib</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-capit" id="tab-capit" data-mode="capit"><span class="tab-ico" aria-hidden="true">🕹️</span><span class="tab-lbl">Mesin Capit</span></button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-bola" id="tab-bola" data-mode="bola"><span class="tab-ico" aria-hidden="true">🔮</span><span class="tab-lbl">Bola Ramal</span></button>
@@ -264,17 +264,25 @@
       </div>
     </section>
 
-    <!-- MODE: DADU GANDA -->
-    <section class="game-panel" id="panel-dadu" role="tabpanel" aria-labelledby="tab-dadu" hidden>
+    <!-- MODE: MESIN SLOT -->
+    <section class="game-panel" id="panel-slot" role="tabpanel" aria-labelledby="tab-slot" hidden>
       <div class="card stage-card">
-        <div class="stage-head"><h2>Dadu Ganda</h2><p class="muted">Lempar dua dadu untuk membuka dua novel sekaligus.</p></div>
-        <div class="dice-stage" id="dice-stage" aria-hidden="true">
-          <div class="die" id="die-a"><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="die" id="die-b"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="stage-head"><h2>Mesin Slot</h2><p class="muted">Tarik tuas untuk memutar tiga gulungan dan menemukan novel acak dari filter aktif.</p></div>
+        <div class="slot-machine" id="slot-machine" aria-hidden="true">
+          <div class="slot-marquee"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
+          <div class="slot-body">
+            <div class="slot-reels">
+              <div class="slot-reel"><div class="slot-strip"><span>📖</span></div></div>
+              <div class="slot-reel"><div class="slot-strip"><span>🌸</span></div></div>
+              <div class="slot-reel"><div class="slot-strip"><span>💕</span></div></div>
+            </div>
+            <div class="slot-lever"><span class="slot-lever-arm"></span><span class="slot-lever-base"></span></div>
+          </div>
         </div>
-        <button type="button" class="btn-primary btn-big" id="btn-dadu" disabled>🎲 Lempar 2 Dadu</button>
-        <p id="dadu-note" class="muted small extra-note"></p>
-        <div id="dadu-result" class="dice-pair" aria-live="polite"></div>
+        <div class="slot-status" aria-live="polite"><span id="slot-jackpot" hidden>Jackpot!</span></div>
+        <button type="button" class="btn-primary btn-big" id="btn-slot" disabled>🎰 Tarik Tuas</button>
+        <p id="slot-note" class="muted small extra-note" aria-live="polite"></p>
+        <div id="slot-result" class="result-slot" aria-live="polite"></div>
       </div>
     </section>
 
@@ -363,6 +371,6 @@
     <span class="dp-xfoot-note">Koleksi Pustaka · <span id="foot-updated">Memuat…</span></span>
   </footer>
 
-  <script src="assets/app.js?v=mode1" defer></script>
+  <script src="assets/app.js?v=slot1" defer></script>
 </body>
 </html>

@@ -1044,32 +1044,70 @@ body {
 .mood-actions > * { flex: 1 1 140px; }
 .mood-note { margin: 0 0 10px; }
 
-/* Dadu Ganda */
-.dice-stage { display: flex; justify-content: center; gap: 22px; padding: 8px 0 16px; perspective: 500px; }
-.die {
-  width: 72px; height: 72px; border-radius: 16px; position: relative;
-  background: linear-gradient(145deg,#ffffff,var(--accent-soft));
-  border: 2px solid var(--accent);
-  box-shadow: 0 8px 16px rgba(29, 155, 240,.16);
+/* Mesin Slot */
+.slot-machine {
+  --slot-h: 92px;
+  width: 100%; max-width: 460px; margin: 0 auto; padding: 10px 10px 12px;
+  border: 1px solid var(--accent-border); border-radius: 20px;
+  background: linear-gradient(160deg,var(--accent-soft),var(--card));
+  box-shadow: inset 0 0 0 3px var(--card);
 }
-.die span { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
-.die span:nth-child(1) { left: 12px; top: 12px; }
-.die span:nth-child(2) { right: 12px; top: 12px; }
-.die span:nth-child(3) { left: 30px; top: 30px; }
-.die span:nth-child(4) { left: 12px; bottom: 12px; }
-.die span:nth-child(5) { right: 12px; bottom: 12px; }
-.die span:nth-child(6) { left: 12px; top: 30px; }
-#die-b span:nth-child(6) { right: 12px; left: auto; top: 30px; }
-.dice-stage.is-rolling .die { animation: diceTumble .9s ease-in-out; }
-@keyframes diceTumble {
-  0% { transform: rotate(0) translateY(0); }
-  25% { transform: rotate(80deg) translateY(-16px) rotateY(40deg); }
-  50% { transform: rotate(190deg) translateY(0) rotateX(50deg); }
-  75% { transform: rotate(280deg) translateY(-10px); }
-  100% { transform: rotate(360deg) translateY(0); }
+.slot-marquee { display: flex; align-items: center; justify-content: center; gap: 12px; height: 18px; margin-bottom: 7px; color: var(--accent); font-size: 11px; }
+.slot-marquee span:nth-child(3) { font-size: 16px; color: var(--accent-text); }
+.slot-body { display: flex; align-items: center; gap: 8px; }
+.slot-reels { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.slot-reel {
+  position: relative; height: var(--slot-h); overflow: hidden; min-width: 0;
+  border: 2px solid var(--accent-border); border-radius: 12px; background: var(--card);
+  box-shadow: inset 0 8px 12px -8px rgba(29,155,240,.35), inset 0 -8px 12px -8px rgba(29,155,240,.35);
 }
-.dice-pair { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 12px; }
-@media (min-width: 720px) { .dice-pair { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.slot-reel.is-spinning { border-color: var(--accent); }
+.slot-reel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg,var(--card) 0%,transparent 22%,transparent 78%,var(--card) 100%);
+}
+.slot-strip { width: 100%; display: flex; flex-direction: column; will-change: transform; }
+.slot-strip > span {
+  display: flex; flex: 0 0 calc(var(--slot-h) - 4px); height: calc(var(--slot-h) - 4px);
+  align-items: center; justify-content: center; font-size: 42px; line-height: 1;
+  user-select: none;
+}
+.slot-lever { position: relative; flex: 0 0 24px; height: 84px; }
+.slot-lever-arm {
+  position: absolute; left: 9px; bottom: 27px; width: 6px; height: 45px; border-radius: 6px;
+  background: var(--accent); transform-origin: 50% 100%;
+}
+.slot-lever-arm::before {
+  content: ""; position: absolute; left: 50%; top: -12px; width: 20px; height: 20px;
+  transform: translateX(-50%); border-radius: 50%; background: var(--accent);
+  border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--accent-border);
+}
+.slot-lever-base {
+  position: absolute; left: 4px; bottom: 18px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--card); border: 4px solid var(--accent); box-shadow: 0 0 0 3px var(--card);
+}
+.slot-machine.is-pulled .slot-lever-arm { animation: slotPull .65s ease-in-out; }
+@keyframes slotPull { 0%,100% { transform: rotate(0); } 45% { transform: rotate(165deg); } }
+.slot-status:empty, .slot-status:has(> [hidden]) { display: none; }
+.slot-machine { margin-bottom: 14px; }
+.slot-status:not(:has(> [hidden])) { text-align: center; margin: -4px 0 12px; }
+#slot-jackpot {
+  display: inline-block; padding: 3px 12px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);
+  font-size: 13px; font-weight: 700;
+}
+#slot-jackpot[hidden] { display: none; }
+.slot-machine.is-jackpot .slot-reel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+@media (min-width: 720px) {
+  .slot-machine { --slot-h: 116px; padding: 12px 16px 16px; }
+  .slot-reels { gap: 10px; }
+  .slot-strip > span { font-size: 54px; }
+}
+@media (max-width: 350px) {
+  .slot-machine { --slot-h: 78px; padding: 8px; }
+  .slot-reels { gap: 4px; }
+  .slot-strip > span { font-size: 34px; }
+}
 
 /* Kue Nasib */
 .cookie-btn { display: block; margin: 4px auto 8px; border: 0; background: transparent; cursor: pointer; padding: 0; }
@@ -1168,7 +1206,7 @@ body {
   font-size: 15px; font-weight: 700; color: var(--accent-text); min-height: 1.4em;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dice-stage.is-rolling .die, .fortune-slip, .orb-mist { animation: none !important; }
+  .slot-machine.is-pulled .slot-lever-arm, .fortune-slip, .orb-mist { animation: none !important; }
   .cookie-half, .claw-arm, .claw-cable { transition: none !important; }
 }
 
@@ -1240,8 +1278,6 @@ body { background: var(--bg); color: var(--ink); }
 .env-label { color: var(--ink); }
 .amplop.is-selected .env-back { box-shadow: 0 0 0 2px var(--accent); }
 
-.die { background: var(--subtle); border-color: var(--accent); box-shadow: none; }
-.die span { background: var(--accent); }
 .fortune-slip { background: var(--subtle); border-color: var(--accent-border); color: var(--ink); }
 .claw-machine { border-color: var(--accent); background: linear-gradient(180deg,var(--bg) 0%,var(--subtle) 100%); }
 .claw-rail { background: var(--accent-border); }
