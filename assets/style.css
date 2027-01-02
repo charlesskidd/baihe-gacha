@@ -1035,14 +1035,37 @@ body {
 }
 
 /* Kuis Mood */
-.mood-step { margin: 0 0 12px; }
-.mood-q { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
-.mood-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.mood-progress { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--accent-text); }
+.mood-step { margin: 0 0 16px; }
+.mood-q { margin: 0 0 6px; font-size: 18px; line-height: 1.4; font-weight: 800; outline: none; }
+.mood-help { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
+.mood-opts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.mood-opts .mood-opt {
+  display: flex; align-items: center; justify-content: center; min-height: 50px;
+  padding: 10px 10px; border-radius: 12px; white-space: normal; overflow-wrap: anywhere;
+  text-align: center; font-size: 14px; line-height: 1.35;
+}
+.mood-opts .mood-any { grid-column: 1 / -1; min-height: 44px; }
+.mood-opts .mood-opt.is-active, .mood-opts .mood-opt.is-active:hover {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.mood-progress { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
+.mood-track { height: 5px; margin-bottom: 16px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+.mood-track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.mood-nav { display: flex; gap: 8px; justify-content: space-between; }
+.mood-nav > * { flex: 1; min-height: 44px; }
+.mood-nav > :disabled { opacity: .45; cursor: not-allowed; }
 .mood-cards { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
 .mood-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .mood-actions > * { flex: 1 1 140px; }
-.mood-note { margin: 0 0 10px; }
+.mood-note { margin: 0 0 12px; font-size: 15px; line-height: 1.6; }
+.mood-reason {
+  margin: 0 0 12px; padding: 9px 11px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.55;
+}
+.mood-reason strong { color: var(--accent-text); }
+@media (min-width: 640px) {
+  .mood-opts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
 
 /* Mesin Slot */
 .slot-machine {

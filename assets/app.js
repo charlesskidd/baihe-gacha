@@ -1368,55 +1368,118 @@
 
   // ---- Five new modes ----
   const MOOD_QS = [
-    { key: "mood", q: "Suasana hati bacaanmu?", opts: [
-      ["manis", "Manis & Ringan"],
-      ["drama", "Drama & Emosional"],
-      ["fantasi", "Fantasi & Kultivasi"],
-      ["aksi", "Aksi & Misteri"],
-      ["bebas", "Bebas"],
+    {"key": "setting", "q": "Di dunia seperti apa cerita yang ingin kamu baca?", "weight": 4, "multi": true, opts: [
+      {"id": "modern", "label": "Modern", "tags": ["modern", "perkotaan", "dunia modern fiktif", "kantor, ceo & dunia kerja", "kehidupan kota sehari-hari", "kota metropolitan & kehidupan modern", "ceo / dunia kerja"], "genres": ["modern · romansa", "modern", "romansa modern", "kampus", "modern · drama", "ceo & dunia kerja", "modern · misteri", "modern · light novel", "modern · fantasi", "modern · legenda", "kota", "dunia kerja"]},
+      {"id": "ancient", "label": "Kuno / Istana", "tags": ["kuno / kerajaan", "istana dan bangsawan", "politik istana", "kehidupan rakyat & pasar kuno", "intrik istana", "putri kerajaan & kerajaan rekaan", "fantasi kuno"], "genres": ["sejarah fiktif · romansa", "sejarah", "kuno · romansa", "istana & kerajaan", "sejarah fiktif · drama", "putri & bangsawan", "istana", "historical / istana", "kerajaan", "kuno · fanfiksi timur"]},
+      {"id": "xianxia", "label": "Xianxia / Kultivasi", "tags": ["kultivasi / xianxia", "xianxia & kultivasi"], "genres": ["sejarah fiktif · xianxia", "kultivasi & xianxia", "xianxia", "kuno · xianxia", "kultivasi", "xianxia / kultivasi", "modern · xianxia"]},
+      {"id": "fantasy", "label": "Fantasi", "tags": ["fantasi", "ruang fantasi", "fantasi sihir", "benua dunia lain", "fantasi timur", "fantasi kuno", "fantasi barat", "fantasi epik", "fantasi barat & sihir", "dunia lain & ruang fantasi"], "genres": ["fantasi", "sejarah fiktif · fantasi", "fantasi & masa depan · fantasi", "modern · fantasi", "dunia sihir", "siluman & iblis", "dunia iblis & siluman", "fantasi timur"]},
+      {"id": "republic", "label": "Republik / Minguo", "tags": ["era republik tiongkok"], "genres": []},
+      {"id": "scifi", "label": "Fiksi ilmiah / Masa depan", "tags": ["sci-fi / antarbintang", "masa depan fiktif", "fiksi ilmiah", "kiamat & sci-fi", "antar bintang", "masa depan alternatif", "dunia masa depan & antariksa"], "genres": ["sci-fi", "fantasi & masa depan · fiksi ilmiah", "antarbintang"]},
+      {"id": "any", "label": "Bebas"},
     ]},
-    { key: "len", q: "Panjang bacaan?", opts: [
-      ["short", "Ringkas (<120 hal)"],
-      ["mid", "Sedang (120–300 hal)"],
-      ["long", "Tebal (300+ hal)"],
-      ["bebas", "Bebas"],
+    {"key": "mood", "q": "Suasana apa yang ingin kamu rasakan?", "weight": 3.5, "multi": true, opts: [
+      {"id": "sweet", "label": "Manis & ringan", "tags": ["ringan", "cerita manis", "romantis manis"], "genres": ["modern · light novel"]},
+      {"id": "angst", "label": "Angst / menyayat", "tags": ["drama menyedihkan", "cinta penuh derita", "kisah penuh derita", "cantik, kuat, tragis", "cantik, tangguh, tragis"], "genres": []},
+      {"id": "comedy", "label": "Komedi", "tags": ["kocak", "komedi & cerita santai", "komedi"], "genres": []},
+      {"id": "mystery", "label": "Misteri / tegang", "tags": ["misteri & detektif", "misteri / detektif", "intrik istana"], "genres": ["misteri", "modern · misteri", "modern · horor", "sejarah fiktif · misteri"]},
+      {"id": "any", "label": "Bebas"},
     ]},
-    { key: "focus", q: "Fokus cerita?", opts: [
-      ["modern", "Modern & Hiburan"],
-      ["kuno", "Kuno & Kerajaan"],
-      ["trans", "Transmigrasi & Sistem"],
-      ["bebas", "Bebas"],
+    {"key": "couple", "q": "Dinamika pasangan seperti apa yang kamu sukai?", "weight": 3, "multi": true, opts: [
+      {"id": "equal", "label": "Saling dominan", "tags": ["dua tokoh sama-sama kuat", "sama-sama tangguh", "saling dominan"], "genres": []},
+      {"id": "rival", "label": "Musuh / rival jadi kekasih", "tags": ["musuh yang jadi kekasih", "musuh jadi cinta"], "genres": []},
+      {"id": "mentor", "label": "Guru–murid", "tags": ["guru dan murid", "guru & murid"], "genres": []},
+      {"id": "age", "label": "Perbedaan usia", "tags": ["pasangan lebih muda", "perbedaan usia"], "genres": []},
+      {"id": "first", "label": "Cinta pertama / teman masa kecil", "tags": ["cinta pertama", "cinta pertama yang tak terlupakan", "teman masa kecil", "cinta pertama & kenangan tak terlupakan"], "genres": []},
+      {"id": "any", "label": "Bebas"},
+    ]},
+    {"key": "trope", "q": "Trope apa yang ingin kamu temukan?", "weight": 3, "multi": true, opts: [
+      {"id": "rebirth", "label": "Terlahir kembali", "tags": ["terlahir kembali"], "genres": ["reinkarnasi"]},
+      {"id": "trans", "label": "Transmigrasi / masuk novel", "tags": ["transmigrasi", "masuk ke novel", "transmigrasi ke dalam novel", "transmigrasi cepat"], "genres": ["transmigrasi", "masuk ke novel", "transmigrasi cepat", "quick wear", "dunia lain & transmigrasi", "masuk novel"]},
+      {"id": "system", "label": "Sistem", "tags": ["sistem"], "genres": ["sistem", "sistem & jelajah dunia"]},
+      {"id": "reunite", "label": "Balikan / mengejar kembali", "tags": ["balikan setelah putus", "balikan", "menyesal dan mengejar cinta kembali", "menyesal lalu mengejar kembali"], "genres": []},
+      {"id": "contract", "label": "Pernikahan kontrak", "tags": ["pernikahan kontrak", "kontrak cinta"], "genres": ["pernikahan kontrak"]},
+      {"id": "showbiz", "label": "Dunia hiburan", "tags": ["dunia hiburan", "aktor, aktris & industri film"], "genres": ["dunia hiburan", "modern / entertainment", "aktris & film", "aktris", "entertainment / idola"]},
+      {"id": "any", "label": "Bebas"},
+    ]},
+    {"key": "len", "q": "Berapa banyak halaman yang ingin kamu baca?", "multi": true, opts: [
+      {"id": "short", "label": "Ringkas (<120 hal.)"},
+      {"id": "mid", "label": "Sedang (120–300 hal.)"},
+      {"id": "long", "label": "Tebal (>300 hal.)"},
+      {"id": "any", "label": "Bebas"},
+    ]},
+    {"key": "status", "q": "Apakah novelnya harus sudah tamat?", "multi": false, opts: [
+      {"id": "done", "label": "Harus tamat"},
+      {"id": "any", "label": "Bebas"},
+    ]},
+    {"key": "src", "q": "Dari katalog mana novel yang ingin kamu baca?", "multi": false, opts: [
+      {"id": "52", "label": "52shuku"},
+      {"id": "jj", "label": "JJWXC"},
+      {"id": "any", "label": "Bebas"},
     ]},
   ];
-  const moodAns = { mood: "", len: "", focus: "" };
+
+  let moodAns = {};
   let moodStep = 0;
   let moodShown = [];
   let moodVersion = -1;
 
-  function bookHay(b) {
-    return norm([b[2], b[3], b[4], genreName(b), tagNames(b).join(" "), b[11]].join(" "));
-  }
-  function hasAny(hay, words) {
-    return words.some((w) => hay.includes(w));
-  }
-  function moodScore(b) {
-    let s = 0;
-    const hay = bookHay(b);
+  const moodKey = (s) => String(s || "").trim().toLowerCase();
+
+  function moodHardMatch(b) {
+    const len = moodAns.len || ["any"];
     const p = b[5] || 0;
-    if (moodAns.mood === "manis" && hasAny(hay, ["manis", "ringan", "sweet", "romantis manis", "cerita manis"])) s += 3;
-    if (moodAns.mood === "drama" && hasAny(hay, ["drama", "emosional", "sedih", "tragis", "serius"])) s += 3;
-    if (moodAns.mood === "fantasi" && hasAny(hay, ["fantasi", "kultivasi", "xianxia", "siluman", "sihir"])) s += 3;
-    if (moodAns.mood === "aksi" && hasAny(hay, ["aksi", "misteri", "detektif", "horor", "petualangan", "survival"])) s += 3;
-    if (moodAns.len === "short" && p > 0 && p < 120) s += 3;
-    if (moodAns.len === "mid" && p >= 120 && p <= 300) s += 3;
-    if (moodAns.len === "long" && p > 300) s += 3;
-    if (moodAns.focus === "modern" && hasAny(hay, ["modern", "hiburan", "kota", "perkotaan", "kampus", "kantor"])) s += 3;
-    if (moodAns.focus === "kuno" && hasAny(hay, ["kuno", "kerajaan", "istana", "sejarah", "dinasti"])) s += 3;
-    if (moodAns.focus === "trans" && hasAny(hay, ["transmigrasi", "sistem", "masuk novel", "reinkarnasi", "quick wear", "terlahir kembali"])) s += 3;
-    return s;
+    if (!len.includes("any")) {
+      const ok = (len.includes("short") && p > 0 && p < 120) ||
+        (len.includes("mid") && p >= 120 && p <= 300) ||
+        (len.includes("long") && p > 300);
+      if (!ok) return false;
+    }
+    if ((moodAns.status || []).includes("done") && moodKey(statusName(b)) !== "tamat") return false;
+    const src = moodAns.src || ["any"];
+    if (!src.includes("any") && !src.includes(b[1] === 0 ? "52" : "jj")) return false;
+    return true;
   }
 
-  function renderMoodQuiz() {
+  function moodEvaluate(b, active) {
+    const tags = new Map();
+    tagNames(b).forEach((t) => { if (!tags.has(moodKey(t))) tags.set(moodKey(t), t); });
+    const genre = genreName(b);
+    const gk = moodKey(genre);
+    let score = 0;
+    let matched = 0;
+    const reasons = [];
+    active.forEach((a) => {
+      let best = 0;
+      const found = [];
+      a.opts.forEach((o) => {
+        let value = 0;
+        (o.tags || []).forEach((t) => {
+          if (tags.has(t)) { value = 1; found.push(tags.get(t)); }
+        });
+        if (!value && (o.genres || []).includes(gk)) {
+          value = .65;
+          found.push(genre);
+        }
+        best = Math.max(best, value);
+      });
+      if (best) {
+        matched++;
+        score += a.q.weight * best;
+        const unique = [...new Map(found.map((t) => [moodKey(t), t])).values()];
+        score += Math.min(unique.length - 1, 2) * .15;
+        reasons.push(unique.slice(0, 2));
+      }
+    });
+    const labels = [];
+    [0, 1].forEach((j) => reasons.forEach((r) => { if (r[j]) labels.push(r[j]); }));
+    return {
+      b, score, matched,
+      reasons: [...new Map(labels.map((t) => [moodKey(t), t])).values()].slice(0, 6),
+      tie: Math.random()
+    };
+  }
+
+  function renderMoodQuiz(focus) {
     const box = $("mood-quiz");
     if (!READY) return;
     if (!POOL.length) {
@@ -1429,47 +1492,145 @@
       return;
     }
     const q = MOOD_QS[moodStep];
+    const selected = moodAns[q.key] || [];
     box.innerHTML =
-      '<p class="mood-progress">Pertanyaan ' + (moodStep + 1) + " / 3</p>" +
-      '<div class="mood-step"><p class="mood-q">' + esc(q.q) + '</p><div class="mood-opts">' +
-      q.opts.map((o) => '<button type="button" class="pill" data-mood="' + o[0] + '">' + esc(o[1]) + "</button>").join("") +
-      "</div></div>";
+      '<p class="mood-progress">Pertanyaan ' + (moodStep + 1) + " / " + MOOD_QS.length + "</p>" +
+      '<div class="mood-track" aria-hidden="true"><span style="width:' + ((moodStep + 1) / MOOD_QS.length * 100) + '%"></span></div>' +
+      '<div class="mood-step"><p class="mood-q" tabindex="-1">' + esc(q.q) + "</p>" +
+      '<p class="muted mood-help">' + (q.multi ? "Pilih satu atau lebih, lalu lanjutkan." : "Pilih salah satu jawaban.") + "</p>" +
+      '<div class="mood-opts" role="group" aria-label="' + esc(q.q) + '">' +
+      q.opts.map((o) => {
+        const active = selected.includes(o.id);
+        return '<button type="button" class="pill mood-opt' + (o.id === "any" ? " mood-any" : "") + (active ? " is-active" : "") +
+          '" data-mood="' + o.id + '" aria-pressed="' + active + '">' + esc(o.label) + "</button>";
+      }).join("") +
+      "</div></div>" +
+      '<div class="mood-nav">' +
+      '<button type="button" class="btn-outline" data-mood-nav="back"' + (moodStep === 0 ? " disabled" : "") + ">Kembali</button>" +
+      (q.multi ? '<button type="button" class="btn-primary" data-mood-nav="next"' + (selected.length ? "" : " disabled") + ">" +
+        (moodStep === MOOD_QS.length - 1 ? "Lihat Hasil" : "Lanjutkan") + "</button>" : "") +
+      "</div>";
+    if (focus) scrollMoodTop();
   }
 
-  function pickMoodBooks(exclude) {
-    const excluded = new Set(exclude || []);
-    const ranked = POOL.filter((b) => !excluded.has(b[0])).map((b) => ({ b, s: moodScore(b) }));
-    ranked.sort((a, b) => b.s - a.s || Math.random() - 0.5);
-    const best = ranked.filter((x) => x.s > 0);
-    const source = best.length >= 3 ? best : ranked;
-    const top = source.slice(0, Math.min(12, source.length));
-    // shuffle the strongest candidates so "Acak 3 Lagi" varies
-    for (let i = top.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [top[i], top[j]] = [top[j], top[i]];
+  function scrollMoodTop() {
+    const panel = $("panel-mood");
+    const header = document.querySelector(".site-header");
+    const top = panel.getBoundingClientRect().top;
+    const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+    if (top < offset || top > window.innerHeight * .6) {
+      window.scrollTo({ top: window.scrollY + top - offset, behavior: prefersReduced() ? "auto" : "smooth" });
     }
-    return top.slice(0, Math.min(3, top.length)).map((x) => x.b);
+  }
+
+  function moodAdvance() {
+    moodStep++;
+    if (moodStep >= MOOD_QS.length) {
+      showMoodPicks(false);
+      scrollMoodTop();
+    } else renderMoodQuiz(true);
+  }
+
+  function moodHandleClick(e) {
+    const btn = e.target.closest("[data-mood], [data-mood-nav]");
+    if (!btn || btn.disabled || moodStep >= MOOD_QS.length) return;
+    const q = MOOD_QS[moodStep];
+    const selected = (moodAns[q.key] || []).slice();
+    const nav = btn.getAttribute("data-mood-nav");
+    if (nav === "back") {
+      if (moodStep > 0) { moodStep--; renderMoodQuiz(true); }
+      return;
+    }
+    if (nav === "next") {
+      if (selected.length) moodAdvance();
+      return;
+    }
+    const id = btn.getAttribute("data-mood");
+    if (!q.multi || id === "any") {
+      moodAns[q.key] = [id];
+      moodAdvance();
+      return;
+    }
+    let next = selected.filter((x) => x !== "any");
+    if (next.includes(id)) next = next.filter((x) => x !== id);
+    else next.push(id);
+    moodAns[q.key] = next;
+    $("mood-quiz").querySelectorAll("[data-mood]").forEach((el) => {
+      const active = next.includes(el.getAttribute("data-mood"));
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const nextBtn = $("mood-quiz").querySelector('[data-mood-nav="next"]');
+    if (nextBtn) nextBtn.disabled = !next.length;
   }
 
   function showMoodPicks(reroll) {
     moodVersion = filterVersion;
-    const books = pickMoodBooks(reroll ? moodShown : []);
-    moodShown = books.map((b) => b[0]);
-    books.slice().reverse().forEach((b) => addHistory(b[0]));
-    const relaxed = books.some((b) => moodScore(b) === 0);
+    const active = MOOD_QS.filter((q) => q.weight && (moodAns[q.key] || []).length && !moodAns[q.key].includes("any"))
+      .map((q) => ({ q, opts: q.opts.filter((o) => moodAns[q.key].includes(o.id)) }));
+    const eligible = POOL.filter(moodHardMatch);
+    const excluded = new Set(reroll ? moodShown : []);
+    let picks = [];
+    let notes = [];
+    if (eligible.length) {
+      const ranked = eligible.map((b) => moodEvaluate(b, active));
+      ranked.sort((a, b) => b.score - a.score || a.tie - b.tie);
+      const candidates = reroll && ranked.length > excluded.size
+        ? ranked.filter((x) => !excluded.has(x.b[0])) : ranked;
+      const full = ranked.filter((x) => x.matched === active.length);
+      picks = candidates.slice(0, 3);
+      if (reroll && picks.length < 3 && ranked.length >= 3) {
+        ranked.forEach((x) => { if (picks.length < 3 && !picks.includes(x)) picks.push(x); });
+      }
+      if (eligible.length < 3) {
+        notes.push("Hanya ada " + eligible.length + " novel yang sesuai dengan filter panjang, status, dan sumber. Ubah jawaban atau filter untuk menemukan lebih banyak novel.");
+      }
+      if (active.length && full.length < 3) {
+        notes.push((full.length ? "Hanya " + full.length + " novel yang cocok" : "Belum ada novel yang cocok") + " dengan semua preferensi ceritamu. Pencocokan latar, suasana, pasangan, dan trope dilonggarkan, tetapi pilihan panjang, status, dan sumber tetap berlaku.");
+      } else if (reroll && active.length && picks.some((x) => x.matched < active.length)) {
+        notes.push("Rekomendasi tambahan ini sebagian melonggarkan preferensi cerita. Pilihan panjang, status, dan sumber tetap berlaku.");
+      }
+    }
+    moodShown = picks.map((x) => x.b[0]);
+    picks.slice().reverse().forEach((x) => addHistory(x.b[0]));
+    const hard = [];
+    MOOD_QS.filter((q) => !q.weight).forEach((q) => {
+      (moodAns[q.key] || []).forEach((id) => {
+        if (id !== "any") {
+          const o = q.opts.find((x) => x.id === id);
+          if (o && q.key !== "len") hard.push(q.key === "status" ? "Tamat" : o.label);
+        }
+      });
+    });
+    const cards = picks.map((x) => {
+      let reasons = x.reasons.slice();
+      if (!reasons.length || (active.length && !x.matched)) {
+        reasons = [];
+      }
+      if (!reasons.length) {
+        reasons = hard.slice();
+        if (!(moodAns.len || ["any"]).includes("any")) reasons.push(fmt(x.b[5]) + " halaman");
+        if (!reasons.length) reasons.push(active.length ? "tersedia dalam filter aktif; belum cocok dengan preferensi cerita" : "pilihan acak dari filter aktif");
+      }
+      const label = active.length && !x.reasons.length && !hard.length && (moodAns.len || ["any"]).includes("any")
+        ? "Alternatif: " : "Cocok karena: ";
+      return previewHTML(x.b).replace('<div class="result-top">',
+        '<p class="mood-reason"><strong>' + label + '</strong>' + esc(reasons.join(", ")) + '</p><div class="result-top">');
+    }).join("");
     $("mood-quiz").innerHTML = "";
+    const empty = '<div class="empty-box">Tidak ada novel yang sesuai dengan pilihan panjang, status, dan sumber ini dalam filter aktif. Ubah jawaban atau sesuaikan filter koleksi.</div>';
     $("mood-result").innerHTML =
-      (relaxed ? '<p class="muted small mood-note">Kecocokan persis sedikit, jadi beberapa rekomendasi dilonggarkan agar tetap ada 3 pilihan.</p>' : "") +
-      (books.length ? '<div class="mood-cards">' + books.map((b) => previewHTML(b)).join("") + "</div>" : emptyHTML) +
-      '<div class="mood-actions"><button type="button" class="btn-primary" id="btn-mood-again">Acak 3 Lagi</button>' +
+      notes.map((n) => '<p class="muted mood-note">' + esc(n) + "</p>").join("") +
+      (picks.length ? '<div class="mood-cards">' + cards + "</div>" : empty) +
+      '<div class="mood-actions">' +
+      (eligible.length > 3 ? '<button type="button" class="btn-primary" id="btn-mood-again">Tampilkan 3 Lainnya</button>' : "") +
+      '<button type="button" class="btn-outline" id="btn-mood-back">Ubah Jawaban</button>' +
       '<button type="button" class="btn-outline" id="btn-mood-reset">Ulangi Kuis</button></div>';
   }
 
   function resetMood() {
     moodStep = 0;
-    moodAns.mood = "";
-    moodAns.len = "";
-    moodAns.focus = "";
+    moodAns = {};
     moodShown = [];
     $("mood-result").innerHTML = "";
     renderMoodQuiz();
@@ -1769,17 +1930,15 @@
   }
 
   function bindNewModes() {
-    $("mood-quiz").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-mood]");
-      if (!btn || moodStep >= MOOD_QS.length) return;
-      moodAns[MOOD_QS[moodStep].key] = btn.getAttribute("data-mood");
-      moodStep++;
-      if (moodStep >= MOOD_QS.length) showMoodPicks(false);
-      else renderMoodQuiz();
-    });
+    $("mood-quiz").addEventListener("click", moodHandleClick);
     $("mood-result").addEventListener("click", (e) => {
       if (e.target.closest("#btn-mood-again")) showMoodPicks(true);
       if (e.target.closest("#btn-mood-reset")) resetMood();
+      if (e.target.closest("#btn-mood-back")) {
+        moodStep = MOOD_QS.length - 1;
+        $("mood-result").innerHTML = "";
+        renderMoodQuiz(true);
+      }
     });
     $("btn-slot").addEventListener("click", spinSlot);
     $("btn-kue").addEventListener("click", crackCookie);
