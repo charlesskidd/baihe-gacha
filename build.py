@@ -285,7 +285,7 @@ def load_jjwxc() -> tuple[list[dict], dict[str, str]]:
                 "s": status,
                 "g": genre,
                 "tg": tags,
-                "u": f"https://m.jjwxc.net/book2/{raw_id}/1",
+                "u": f"https://m.jjwxc.net/book2/{raw_id}",
                 "c": cover,
                 "ts": make_teaser(syn or one_line),
             })

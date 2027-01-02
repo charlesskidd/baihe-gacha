@@ -374,7 +374,7 @@
   function renderFullBookCard(b, opts = {}) {
     const tags = tagNames(b).slice(0, 6);
     const saved = isSaved(b[0]);
-    const readLabel = b[1] === 0 ? "Baca di 52shuku ↗" : "Baca di JJWXC ↗";
+    const readLabel = b[1] === 0 ? "Baca di 52shuku" : "Baca di JJWXC";
     return (
       '<article class="result-card">' +
       '<div class="result-top">' +
@@ -615,14 +615,14 @@
   function dialogReaderLink(b) {
     var raw = String(b[9] || "");
     var id = /^jj:(\d+)$/.exec(String(b[0] || ""));
-    if (id) return "https://m.jjwxc.net/book2/" + id[1] + "/1";
+    if (id) return "https://m.jjwxc.net/book2/" + id[1];
     var jj = /jjwxc\.net\/(?:book2\/|onebook\.php\?novelid=)(\d+)/i.exec(raw);
-    return jj ? "https://m.jjwxc.net/book2/" + jj[1] + "/1" : raw;
+    return jj ? "https://m.jjwxc.net/book2/" + jj[1] : raw;
   }
 
   function twoButtons(b) {
     var url = dialogReaderLink(b);
-    return '<a class="btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Baca</a>' +
+    return '<a class="btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (String(url).indexOf("52shuku.net") >= 0 ? "Baca di 52shuku" : "Baca di JJWXC") + '</a>' +
       '<button type="button" class="btn-outline" data-dlg-copy="' + esc(url) + '">Salin Tautan</button>';
   }
 
