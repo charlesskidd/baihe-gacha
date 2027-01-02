@@ -206,12 +206,13 @@
   async function init(){
     try{
       const [d]=await Promise.all([
-        fetch("data/musiman.json?v=mu1").then(r=>{if(!r.ok)throw new Error("Data tidak dapat dimuat");return r.json();}),
+        BG.fetchJSONRetry("data/musiman.json?v=mu1"),
         BG.loadCatalog()
       ]);
       books=BG.getById();data=d;checkMonth();render();
     }catch(err){
-      console.error(err);$("mu-status").textContent="";$("mu-error").hidden=false;
+      console.error(err);$("mu-status").textContent="";$("mu-error").hidden = true;
+      BG.showLoadError($("mu-status"), () => init());
     }
   }
   BG.initShell();

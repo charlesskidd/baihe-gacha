@@ -215,7 +215,7 @@
   async function init() {
     try {
       const [rasa] = await Promise.all([
-        fetch("data/rasa.json").then(r => { if (!r.ok) throw new Error("rasa"); return r.json(); }),
+        BG.fetchJSONRetry("data/rasa.json"),
         BG.loadCatalog(),
       ]);
       meta = BG.getMeta();
@@ -232,7 +232,8 @@
     } catch (err) {
       console.error(err);
       $("rasa-pick").textContent = "";
-      $("rasa-error").hidden = false;
+      $("rasa-error").hidden = true;
+      BG.showLoadError($("rasa-pick"), () => init());
     }
   }
 

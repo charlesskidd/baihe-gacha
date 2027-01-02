@@ -1,6 +1,60 @@
 (() => {
   "use strict";
 
+async function fetchJSONRetry(url, options) {
+  const delays = [1000, 3000];
+  let status = 0;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    const controller = new AbortController();
+    let timer;
+    status = 0;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, 20000);
+      });
+      const load = (async () => {
+        const r = await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        status = r.status;
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      })();
+      return await Promise.race([load, timeout]);
+    } catch (err) {
+      if (status === 404 || attempt === delays.length) break;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+  }
+  const error = new Error("Gagal memuat. Periksa koneksi.");
+  error.status = status;
+  throw error;
+}
+function showLoadError(el, retry) {
+  if (!el) return;
+  const wrap = document.createElement("span");
+  wrap.className = "data-load-error";
+  wrap.setAttribute("role", "alert");
+  wrap.appendChild(document.createTextNode("Gagal memuat. Periksa koneksi. "));
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "data-load-retry";
+  btn.textContent = "Coba lagi";
+  btn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 10px;margin:2px 4px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;vertical-align:middle;";
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    el.textContent = "Memuat…";
+    retry();
+  });
+  btn.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  wrap.appendChild(btn);
+  el.replaceChildren(wrap);
+}
+
+
   const LS_THEME = "baihe_gacha_theme";
   const LS_WISH = "baihe_gacha_wish_v1";
   const LS_HIST = "baihe_gacha_hist_v1";
@@ -191,22 +245,35 @@
     if ($("saved-drawer") && $("saved-drawer").open) renderSimpananLists();
   }
 
-  async function loadMeta() {
-    if (META) return META;
-    const res = await fetch("data/meta.json");
-    META = await res.json();
-    const footUpd = $("foot-updated");
-    if (footUpd && META.updated) footUpd.textContent = "Diperbarui " + META.updated;
-    return META;
+  let metaPromise = null;
+  function loadMeta() {
+    if (META) return Promise.resolve(META);
+    if (!metaPromise) {
+      metaPromise = (async () => {
+        META = await fetchJSONRetry("data/meta.json");
+        const footUpd = $("foot-updated");
+        if (footUpd && META.updated) footUpd.textContent = "Diperbarui " + META.updated;
+        return META;
+      })().catch(err => {
+        metaPromise = null;
+        throw err;
+      });
+    }
+    return metaPromise;
   }
 
+  const catalogChunks = new Map();
   function loadCatalog() {
     if (catalogPromise) return catalogPromise;
-    catalogPromise = (async () => {
+    const promise = (async () => {
       await loadMeta();
       const ver = META.v ? "?v=" + encodeURIComponent(META.v) : "";
       const chunks = await Promise.all(
-        META.chunks.map((c) => fetch(c + ver).then((r) => r.json()))
+        META.chunks.map(async (c) => {
+          const url = c + ver;
+          if (!catalogChunks.has(url)) catalogChunks.set(url, await fetchJSONRetry(url));
+          return catalogChunks.get(url);
+        })
       );
       ALL = [];
       BY_ID = new Map();
@@ -217,9 +284,14 @@
         }
       }
       READY = true;
+      catalogChunks.clear();
       syncWishButtons();
       return { META, ALL, BY_ID };
-    })();
+    })().catch(err => {
+      if (catalogPromise === promise) catalogPromise = null;
+      throw err;
+    });
+    catalogPromise = promise;
     return catalogPromise;
   }
 
@@ -238,11 +310,8 @@
     const sh = b[12];
     if (!SYN_CACHE.has(sh)) {
       const fname = "data/syn-" + String(sh).padStart(2, "0") + ".json" + (META && META.v ? "?v=" + encodeURIComponent(META.v) : "");
-      const promise = fetch(fname).then((r) => {
-        if (!r.ok) throw new Error("Sinopsis gagal dimuat");
-        return r.json();
-      }).catch((err) => {
-        SYN_CACHE.delete(sh);
+      const promise = fetchJSONRetry(fname).catch((err) => {
+        if (SYN_CACHE.get(sh) === promise) SYN_CACHE.delete(sh);
         throw err;
       });
       SYN_CACHE.set(sh, promise);
@@ -293,7 +362,8 @@
       el.setAttribute("aria-expanded", "true");
       hint.textContent = "Ketuk untuk meringkas";
     } catch (err) {
-      hint.textContent = "Gagal memuat sinopsis. Ketuk untuk coba lagi.";
+      el.removeAttribute("aria-busy");
+      showLoadError(hint, () => el.click());
     } finally {
       el.removeAttribute("aria-busy");
     }
@@ -375,14 +445,16 @@
 
     if (!dlg.open) dlg.showModal();
 
-    try {
-      const fullSyn = await loadSynopsis(b);
-      const synEl = $("dlg-syn");
-      if (synEl) synEl.innerHTML = synHTML(fullSyn || b[11] || "Sinopsis tidak tersedia.");
-    } catch {
-      const synEl = $("dlg-syn");
-      if (synEl) synEl.innerHTML = synHTML(b[11] || "Gagal memuat sinopsis lengkap.");
+    const synEl = $("dlg-syn");
+    async function fillDetailSynopsis() {
+      try {
+        const fullSyn = await loadSynopsis(b);
+        if (synEl && synEl.isConnected) synEl.innerHTML = synHTML(fullSyn || b[11] || "Sinopsis tidak tersedia.");
+      } catch {
+        if (synEl && synEl.isConnected) showLoadError(synEl, fillDetailSynopsis);
+      }
     }
+    await fillDetailSynopsis();
   }
 
   function renderDaily() {}
@@ -444,7 +516,7 @@
     $, esc, fmt, norm, hashStr,
     srcName, srcClass, genreName, statusName, tagNames, isSaved,
     coverHTML, renderBookCard, twoButtons, expandableSynopsis,
-    loadMeta, loadCatalog, loadSynopsis, openDetail,
+    loadMeta, loadCatalog, loadSynopsis, openDetail, fetchJSONRetry, showLoadError,
     parseUrlOrIdToBook, initShell, syncWishButtons,
     getMeta: () => META,
     getAll: () => ALL,

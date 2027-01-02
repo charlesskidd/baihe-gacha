@@ -187,7 +187,7 @@
       const full = await BG.loadSynopsis(b);
       if (el.isConnected) el.textContent = full || b[11] || "Sinopsis tidak tersedia.";
     } catch {
-      if (el.isConnected) el.textContent = b[11] || "Sinopsis gagal dimuat.";
+      if (el.isConnected) BG.showLoadError(el, () => fillSyn(el, b));
     }
   }
   function cmpCard(b, other, slot) {
@@ -346,10 +346,7 @@
         const batch = [];
         for (let j = i; j < Math.min(n, i + 8); j++) batch.push(j);
         const parts = await Promise.all(batch.map(j =>
-          fetch("data/syn-" + String(j).padStart(2, "0") + ".json" + ver).then(r => {
-            if (!r.ok) throw new Error("Gagal memuat sinopsis");
-            return r.json();
-          })
+          BG.fetchJSONRetry("data/syn-" + String(j).padStart(2, "0") + ".json" + ver)
         ));
         parts.forEach(obj => Object.assign(SYN, obj));
         const loaded = Math.min(n, i + batch.length);
@@ -360,7 +357,9 @@
     })().catch(err => {
       synPromise = null;
       synReady = false;
-      $("syn-progress").textContent = "Sinopsis gagal dimuat. Coba lagi.";
+      BG.showLoadError($("syn-progress"), () => {
+        runSynSearch();
+      });
       throw err;
     });
     return synPromise;
@@ -574,7 +573,10 @@
       return;
     }
     $("syn-status").textContent = synReady ? "Mencari…" : "Memindai sinopsis…";
-    try { await loadAllSynopses(); } catch { return; }
+    try { await loadAllSynopses(); } catch {
+      BG.showLoadError($("syn-status"), runSynSearch);
+      return;
+    }
     const resolved = await resolveQueryText(raw || authorOpt);
     const query = resolved.text || raw;
     const short = isShortQuery(raw) && !resolved.note && !cjkRatio(raw);
@@ -600,7 +602,7 @@
     if (authorWorks.size) return;
     const meta = BG.getMeta();
     const ver = meta.v ? "?v=" + encodeURIComponent(meta.v) : "";
-    const authors = await fetch("data/authors.json" + ver).then(r => r.json());
+    const authors = await BG.fetchJSONRetry("data/authors.json" + ver);
     authors.forEach(row => {
       const total = (row[2] || 0) + (row[3] || 0);
       (row[8] || []).forEach(id => authorWorks.set(id, total));
@@ -700,8 +702,12 @@
       if (!lists.syn.q) $("syn-status").textContent = "Tempel sinopsis lengkap, atau ketik kata kunci.";
     }
     if (mode === "permata") {
-      await loadPermataIndex();
-      applyPermata(false);
+      try {
+        await loadPermataIndex();
+        applyPermata(false);
+      } catch {
+        BG.showLoadError($("permata-status"), () => onMode("permata"));
+      }
     }
     if (mode === "genre" && lists.genre.idx < 0) renderGenreGrid();
   }

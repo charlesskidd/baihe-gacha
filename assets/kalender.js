@@ -148,7 +148,7 @@
   async function init(){
     try{
       const [d]=await Promise.all([
-        fetch("data/kalender.json?v=kal1").then(r=>{if(!r.ok)throw new Error("Data tidak dapat dimuat");return r.json();}),
+        BG.fetchJSONRetry("data/kalender.json?v=kal1"),
         BG.loadCatalog()
       ]);
       books=BG.getById();data=d;
@@ -159,7 +159,8 @@
     }catch(err){
       console.error(err);
       $("kal-status").textContent="";
-      $("kal-error").hidden=false;
+      $("kal-error").hidden = true;
+      BG.showLoadError($("kal-status"), () => init());
     }
   }
 

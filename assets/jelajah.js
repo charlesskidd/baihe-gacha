@@ -179,7 +179,11 @@
         } catch {
           if (!el.isConnected) return;
           el.dataset.state = "error";
-          el.innerHTML = '<p class="muted">Sinopsis lengkap gagal dimuat.</p><button type="button" class="j-expand" data-retry>Coba Lagi</button>';
+          BG.showLoadError(el, () => {
+            el.dataset.state = "pending";
+            el.innerHTML = '<p class="muted">Memuat sinopsis…</p>';
+            enqueue(el);
+          });
         }
       });
       await Promise.all(results);
@@ -671,8 +675,9 @@
     });
   }
 
+  let jelajahShellReady = false, jelajahBindStarted = false;
   async function init() {
-    BG.initShell();
+    if (!jelajahShellReady) { BG.initShell(); jelajahShellReady = true; }
     try {
       const data = await BG.loadCatalog();
       META = data.META; ALL = data.ALL;
@@ -687,6 +692,7 @@
       $("j-feed-genre").innerHTML = opts;
       $("j-status").innerHTML = '<option value="">Semua Status</option>' + META.statuses.map((s, i) =>
         '<option value="' + i + '">' + esc(s) + "</option>").join("");
+      jelajahBindStarted = true;
       bind();
       renderTagPicker();
       applySearch();
@@ -702,9 +708,8 @@
         scrollTop();
       }
     } catch (err) {
-      console.error(err);
       $("j-loading").hidden = false;
-      $("j-loading").textContent = "Katalog gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
+      BG.showLoadError($("j-loading"), () => jelajahBindStarted ? location.reload() : init());
     }
   }
   window.JX = { listCard, feedCard, appendFeed, clearFeed, findLinkedBooks, shuffle };

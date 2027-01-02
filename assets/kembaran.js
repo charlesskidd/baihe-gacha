@@ -431,11 +431,18 @@
     });
   }
 
+  let kembaranShellReady = false;
   async function init() {
-    BG.initShell();
+    if (!kembaranShellReady) { BG.initShell(); kembaranShellReady = true; }
     const status = $("kembaran-results-head");
     if (status) status.textContent = "Memuat katalog 21.500+ novel…";
-    const data = await BG.loadCatalog();
+    let data;
+    try {
+      data = await BG.loadCatalog();
+    } catch (err) {
+      BG.showLoadError(status, init);
+      return;
+    }
     META = data.META;
     ALL = data.ALL;
     BY_ID = data.BY_ID;

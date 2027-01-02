@@ -1,6 +1,60 @@
 (function () {
   "use strict";
 
+async function fetchJSONRetry(url, options) {
+  const delays = [1000, 3000];
+  let status = 0;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    const controller = new AbortController();
+    let timer;
+    status = 0;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, 20000);
+      });
+      const load = (async () => {
+        const r = await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        status = r.status;
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      })();
+      return await Promise.race([load, timeout]);
+    } catch (err) {
+      if (status === 404 || attempt === delays.length) break;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+  }
+  const error = new Error("Gagal memuat. Periksa koneksi.");
+  error.status = status;
+  throw error;
+}
+function showLoadError(el, retry) {
+  if (!el) return;
+  const wrap = document.createElement("span");
+  wrap.className = "data-load-error";
+  wrap.setAttribute("role", "alert");
+  wrap.appendChild(document.createTextNode("Gagal memuat. Periksa koneksi. "));
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "data-load-retry";
+  btn.textContent = "Coba lagi";
+  btn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 10px;margin:2px 4px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;vertical-align:middle;";
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    el.textContent = "Memuat…";
+    retry();
+  });
+  btn.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  wrap.appendChild(btn);
+  el.replaceChildren(wrap);
+}
+
+
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => Number(n || 0).toLocaleString("id-ID");
   const norm = (s) => String(s == null ? "" : s).normalize("NFKC").toLowerCase().trim();
@@ -596,17 +650,14 @@
     return parts.map((p) => "<p>" + esc(p) + "</p>").join("");
   }
   async function loadSynopsis(b) {
-    const sh = b[12];
-    const key = String(sh).padStart(2, "0");
+    const key = String(b[12]).padStart(2, "0");
     if (!synCache.has(key)) {
       const url = "data/syn-" + key + ".json?v=" + encodeURIComponent(META.v || "1");
-      synCache.set(
-        key,
-        fetch(url).then((r) => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
-        })
-      );
+      const promise = fetchJSONRetry(url).catch((err) => {
+        if (synCache.get(key) === promise) synCache.delete(key);
+        throw err;
+      });
+      synCache.set(key, promise);
     }
     const shard = await synCache.get(key);
     return shard[b[0]] || "";
@@ -655,7 +706,8 @@
       el.setAttribute("aria-expanded", "true");
       hint.textContent = "Ketuk untuk meringkas";
     } catch (err) {
-      hint.textContent = "Gagal memuat sinopsis. Ketuk untuk coba lagi.";
+      el.removeAttribute("aria-busy");
+      showLoadError(hint, () => el.click());
     } finally {
       el.removeAttribute("aria-busy");
     }
@@ -735,14 +787,16 @@
 
     if (!dlg.open) dlg.showModal();
 
-    try {
-      const fullSyn = await loadSynopsis(b);
-      const synEl = $("dlg-syn");
-      if (synEl) synEl.innerHTML = synHTML(fullSyn || b[11] || "Sinopsis tidak tersedia.");
-    } catch {
-      const synEl = $("dlg-syn");
-      if (synEl) synEl.innerHTML = synHTML(b[11] || "Gagal memuat sinopsis lengkap.");
+    const synEl = $("dlg-syn");
+    async function fillDetailSynopsis() {
+      try {
+        const fullSyn = await loadSynopsis(b);
+        if (synEl && synEl.isConnected) synEl.innerHTML = synHTML(fullSyn || b[11] || "Sinopsis tidak tersedia.");
+      } catch {
+        if (synEl && synEl.isConnected) showLoadError(synEl, fillDetailSynopsis);
+      }
     }
+    await fillDetailSynopsis();
   }
 
   // ---- Additional game modes ----
@@ -2138,12 +2192,14 @@
   }
 
   // ---- Boot & Data Loader ----
+  const catalogChunks = new Map();
   async function init() {
     bindEvents();
+    await loadData();
+  }
+  async function loadData() {
     try {
-      const metaRes = await fetch("data/meta.json");
-      if (!metaRes.ok) throw new Error("meta.json HTTP " + metaRes.status);
-      META = await metaRes.json();
+      if (!META) META = await fetchJSONRetry("data/meta.json");
 
       $("hero-total").textContent = fmt(META.n);
       $("cnt-all").textContent = fmt(META.n);
@@ -2155,16 +2211,22 @@
       let done = 0;
       const results = new Array(chunks.length);
       let cursor = 0;
+      let failed = false;
 
       await Promise.all(
         Array.from({ length: Math.min(6, chunks.length) }, async () => {
-          while (cursor < chunks.length) {
+          while (!failed && cursor < chunks.length) {
             const i = cursor++;
-            const r = await fetch(chunks[i] + "?v=" + encodeURIComponent(META.v || "1"));
-            if (!r.ok) throw new Error(chunks[i] + " HTTP " + r.status);
-            results[i] = await r.json();
+            const url = chunks[i] + "?v=" + encodeURIComponent(META.v || "1");
+            try {
+              if (!catalogChunks.has(url)) catalogChunks.set(url, await fetchJSONRetry(url));
+              results[i] = catalogChunks.get(url);
+            } catch (err) {
+              failed = true;
+              throw err;
+            }
             done++;
-            $("load-text").textContent = "Memuat katalog… (" + done + "/" + chunks.length + ")";
+            if (!failed) $("load-text").textContent = "Memuat katalog… (" + done + "/" + chunks.length + ")";
           }
         })
       );
@@ -2172,8 +2234,11 @@
       ALL = results.flat();
       BY_ID = new Map(ALL.map((b) => [b[0], b]));
       READY = true;
+      catalogChunks.clear();
 
       $("load-banner").hidden = true;
+      const spinner = $("load-banner").querySelector(".spinner");
+      if (spinner) { spinner.hidden = false; spinner.style.display = ""; }
 
       populateFilterControls();
       applyFilters();
@@ -2181,7 +2246,18 @@
       renderDailyPick();
       renderSimpananLists();
     } catch (err) {
-      $("load-text").textContent = "Gagal memuat katalog: " + (err && err.message ? err.message : err);
+      const spinner = $("load-banner").querySelector(".spinner");
+      $("load-banner").hidden = false;
+      if (spinner) { spinner.hidden = true; spinner.style.display = "none"; }
+      $("load-text").textContent = "Gagal memuat. Periksa koneksi.";
+      if (READY) {
+        showLoadError($("load-text"), () => location.reload());
+      } else {
+        showLoadError($("load-text"), () => {
+          if (spinner) { spinner.hidden = false; spinner.style.display = ""; }
+          loadData();
+        });
+      }
     }
   }
 

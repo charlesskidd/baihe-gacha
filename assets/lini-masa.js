@@ -129,9 +129,7 @@
   }
 
   async function getJSON(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("Data tidak dapat dimuat");
-    return r.json();
+    return BG.fetchJSONRetry(url);
   }
 
   async function init() {
@@ -167,7 +165,8 @@
     } catch (err) {
       console.error(err);
       $("era-status").textContent = "";
-      $("era-error").hidden = false;
+      $("era-error").hidden = true;
+      BG.showLoadError($("era-status"), () => init());
     }
   }
 

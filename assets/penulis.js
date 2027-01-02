@@ -99,6 +99,7 @@
     const a = AUTHORS[authorIdx];
     const BY_ID = BG.getById();
     if (!BY_ID.size) {
+      if (authorCatalogFailed) return '<div class="author-works-loading" role="alert">Gagal memuat. Periksa koneksi. <button type="button" class="data-load-retry" data-author-load-retry>Coba lagi</button></div>';
       return '<div class="author-works-loading">Memuat daftar karya…</div>';
     }
     const books = a[8].map((id) => BY_ID.get(id)).filter(Boolean);
@@ -240,7 +241,12 @@
           expandedSrc = "all";
           renderList();
           if (!BG.getAll().length) {
-            await BG.loadCatalog();
+            try {
+              await BG.loadCatalog();
+              authorCatalogFailed = false;
+            } catch {
+              authorCatalogFailed = true;
+            }
             if (expandedIdx === idx) renderList();
           }
         }
@@ -255,11 +261,35 @@
     });
   }
 
+  let penulisShellReady = false;
+  let authorCatalogFailed = false;
+  function loadAuthorCatalog() {
+    authorCatalogFailed = false;
+    BG.loadCatalog().then(() => {
+      if (expandedIdx !== -1) renderList();
+    }).catch(() => {
+      authorCatalogFailed = true;
+      if (expandedIdx !== -1) renderList();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-author-load-retry]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    loadAuthorCatalog();
+    renderList();
+  }, true);
   async function init() {
-    BG.initShell();
-    META = await BG.loadMeta();
-    const ver = META.v ? "?v=" + encodeURIComponent(META.v) : "";
-    AUTHORS = await fetch("data/authors.json" + ver).then((r) => r.json());
+    if (!penulisShellReady) { BG.initShell(); penulisShellReady = true; }
+    try {
+      META = await BG.loadMeta();
+      const ver = META.v ? "?v=" + encodeURIComponent(META.v) : "";
+      AUTHORS = await BG.fetchJSONRetry("data/authors.json" + ver);
+    } catch (err) {
+      BG.showLoadError($("penulis-status"), init);
+      return;
+    }
 
     if ($("stat-authors-total")) $("stat-authors-total").textContent = BG.fmt(AUTHORS.length);
     if ($("stat-authors-both")) $("stat-authors-both").textContent = BG.fmt(META.authorsBoth || AUTHORS.filter((a) => a[2] > 0 && a[3] > 0).length);
@@ -283,9 +313,7 @@
     }
 
     // Load catalog in background so expanding any author or pasting a URL is instant
-    BG.loadCatalog().then(() => {
-      if (expandedIdx !== -1) renderList();
-    });
+    loadAuthorCatalog();
   }
 
   init();
