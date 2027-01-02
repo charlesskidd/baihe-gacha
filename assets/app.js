@@ -1779,6 +1779,11 @@
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       tab.addEventListener("click", () => switchMode(tab.getAttribute("data-mode")));
     });
+    try {
+      const qm = new URLSearchParams(location.search).get("mode");
+      const qt = qm && document.querySelector('.mode-tab[data-mode="' + qm.replace(/[^\w]/g, "") + '"]');
+      if (qt) { switchMode(qm); setTimeout(() => qt.scrollIntoView({ block: "center", inline: "center" }), 60); }
+    } catch (e) {}
 
     // Source pills
     document.querySelectorAll(".src-pill").forEach((btn) => {
